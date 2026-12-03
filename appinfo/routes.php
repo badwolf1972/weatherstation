@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'routes' => [
+        ['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
+
+        ['name' => 'weather#live', 'url' => '/api/live', 'verb' => 'GET'],
+        ['name' => 'weather#gateway', 'url' => '/api/gateway', 'verb' => 'GET'],
+        ['name' => 'weather#sensors', 'url' => '/api/sensors', 'verb' => 'GET'],
+
+        ['name' => 'configuration#index', 'url' => '/api/configuration', 'verb' => 'GET'],
+        ['name' => 'configuration#save', 'url' => '/api/configuration', 'verb' => 'POST'],
+        ['name' => 'configuration#test', 'url' => '/api/configuration/test', 'verb' => 'POST'],
+    ],
+];

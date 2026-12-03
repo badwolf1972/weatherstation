@@ -1,0 +1,487 @@
+<?php
+style('weatherstation', 'style');
+script('weatherstation', 'dashboard');
+?>
+
+<div id="ws-shell">
+
+<aside id="ws-navigation">
+    <div class="ws-nav-brand">WeatherStation</div>
+    <nav aria-label="WeatherStation navigation">
+
+        <button type="button"
+                class="ws-nav-button"
+                data-ws-target="dashboard">
+            <span aria-hidden="true">▦</span>
+            Dashboard
+        </button>
+
+        <button type="button"
+                class="ws-nav-button"
+                data-ws-target="live">
+            <span aria-hidden="true">☀</span>
+            Live weather
+        </button>
+
+        <button type="button"
+                class="ws-nav-button"
+                data-ws-target="rainfall">
+            <span aria-hidden="true">☂</span>
+            Rainfall
+        </button>
+
+        <button type="button"
+                class="ws-nav-button"
+                data-ws-target="sensors">
+            <span aria-hidden="true">◉</span>
+            Sensors
+        </button>
+
+        <button type="button"
+                class="ws-nav-button"
+                data-ws-target="history">
+            <span aria-hidden="true">▥</span>
+            Historical data
+        </button>
+
+        <button type="button"
+                class="ws-nav-button"
+                data-ws-target="reports">
+            <span aria-hidden="true">▤</span>
+            Reports
+        </button>
+
+        <button type="button"
+                class="ws-nav-button"
+                data-ws-target="settings">
+            <span aria-hidden="true">⚙</span>
+            Settings
+        </button>
+
+    </nav>
+    <div class="ws-nav-version">Version 0.1.0</div>
+</aside>
+
+<div id="weatherstation-dashboard">
+
+    <header class="ws-header">
+        <div>
+            <h1>WeatherStation</h1>
+            <p>Personal weather station monitoring and analysis</p>
+        </div>
+        <button id="ws-refresh" type="button">Refresh now</button>
+    </header>
+
+    <div class="ws-status-bar">
+        <div>
+            <span id="ws-status-dot" class="ws-dot"></span>
+            <strong id="ws-status">Connecting to gateway...</strong>
+        </div>
+        <span id="ws-firmware">Detecting gateway...</span>
+        <span id="ws-updated">Waiting for data</span>
+    </div>
+
+    <h2 data-ws-page="dashboard" data-ws-section="outdoor">Outdoor conditions</h2>
+<div data-ws-page="dashboard" class="ws-grid">
+
+        <div class="ws-card">
+            <span class="ws-icon">🌡️</span>
+            <span class="ws-label">Temperature</span>
+            <strong id="ws-temperature">--</strong>
+            <small>Outdoor temperature</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">💧</span>
+            <span class="ws-label">Humidity</span>
+            <strong id="ws-humidity">--</strong>
+            <small>Relative humidity</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">🌡️</span>
+            <span class="ws-label">Feels like</span>
+            <strong id="ws-feelslike">--</strong>
+            <small>Apparent temperature</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">💨</span>
+            <span class="ws-label">Wind speed</span>
+            <strong id="ws-wind">--</strong>
+            <small id="ws-gust">Gust: --</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">🧭</span>
+            <span class="ws-label">Wind direction</span>
+            <strong id="ws-direction">--</strong>
+            <small>Compass direction</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">⏱️</span>
+            <span class="ws-label">Pressure</span>
+            <strong id="ws-pressure">--</strong>
+            <small id="ws-absolute">Absolute: --</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">☀️</span>
+            <span class="ws-label">Solar radiation</span>
+            <strong id="ws-solar">--</strong>
+            <small>Solar irradiance</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">🔆</span>
+            <span class="ws-label">UV index</span>
+            <strong id="ws-uv">--</strong>
+            <small>Ultraviolet radiation</small>
+        </div>
+
+    </div>
+
+    <h2 data-ws-page="dashboard" data-ws-section="rain-summary">Rainfall</h2>
+<div data-ws-page="dashboard" class="ws-grid">
+
+        <div class="ws-card">
+            <span class="ws-icon">🌧️</span>
+            <span class="ws-label">Traditional rainfall</span>
+            <strong id="ws-rain">--</strong>
+            <small id="ws-rain-rate">Rain rate: --</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">🌧️</span>
+            <span class="ws-label">Piezo rainfall</span>
+            <strong id="ws-piezo">--</strong>
+            <small id="ws-piezo-rate">Rain rate: --</small>
+        </div>
+
+    </div>
+
+    <h2 data-ws-page="live" data-ws-section="indoor">Indoor and environmental conditions</h2>
+<div data-ws-page="live" class="ws-grid">
+
+        <div class="ws-card">
+            <span class="ws-icon">🏠</span>
+            <span class="ws-label">Indoor temperature</span>
+            <strong id="ws-indoor-temp">--</strong>
+            <small>Indoor sensor</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">💧</span>
+            <span class="ws-label">Indoor humidity</span>
+            <strong id="ws-indoor-humidity">--</strong>
+            <small>Relative humidity</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">🌫️</span>
+            <span class="ws-label">PM2.5</span>
+            <strong id="ws-pm25">--</strong>
+            <small>Fine particulate matter</small>
+        </div>
+
+        <div class="ws-card">
+            <span class="ws-icon">🌱</span>
+            <span class="ws-label">Soil moisture</span>
+            <strong id="ws-soil">--</strong>
+            <small>Channel 1</small>
+        </div>
+
+    </div>
+
+
+    <div id="ws-extended">
+
+        <h2 data-ws-page="live" data-ws-section="atmosphere">Additional atmospheric conditions</h2>
+<div data-ws-page="live" class="ws-grid">
+
+            <div class="ws-card">
+                <span class="ws-label">Dew point</span>
+                <strong id="ws-dewpoint">--</strong>
+                <small>Condensation temperature</small>
+            </div>
+
+            <div class="ws-card">
+                <span class="ws-label">Vapour pressure deficit</span>
+                <strong id="ws-vpd">--</strong>
+                <small>Atmospheric moisture deficit</small>
+            </div>
+
+            <div class="ws-card">
+                <span class="ws-label">Maximum daily gust</span>
+                <strong id="ws-max-gust">--</strong>
+                <small>Gateway reported maximum</small>
+            </div>
+
+            <div class="ws-card">
+                <span class="ws-label">PM2.5 24-hour average</span>
+                <strong id="ws-pm-average">--</strong>
+                <small id="ws-aqi">AQI: --</small>
+            </div>
+
+        </div>
+
+        <h2 data-ws-page="dashboard" data-ws-section="compass">Wind compass</h2>
+<div data-ws-page="dashboard" class="ws-panel ws-compass-panel">
+
+            <svg class="ws-compass" viewBox="0 0 200 200"
+                 aria-label="Wind direction compass">
+
+                <circle cx="100" cy="100" r="74"
+                        fill="none" stroke="currentColor"
+                        stroke-opacity=".3" stroke-width="2"/>
+
+                <circle cx="100" cy="100" r="58"
+                        fill="none" stroke="currentColor"
+                        stroke-opacity=".12"/>
+
+                <g fill="currentColor" text-anchor="middle"
+                   font-size="13">
+                    <text x="100" y="18">N</text>
+                    <text x="185" y="105">E</text>
+                    <text x="100" y="195">S</text>
+                    <text x="15" y="105">W</text>
+                    <text x="157" y="43">NE</text>
+                    <text x="157" y="164">SE</text>
+                    <text x="43" y="164">SW</text>
+                    <text x="43" y="43">NW</text>
+                </g>
+
+                <g id="ws-compass-needle">
+                    <path d="M100 32 L114 110 L100 98 L86 110 Z"
+                          fill="#36a269"/>
+                    <path d="M100 168 L114 110 L100 120 L86 110 Z"
+                          fill="currentColor" opacity=".25"/>
+                </g>
+
+                <circle cx="100" cy="100" r="5"
+                        fill="currentColor"/>
+            </svg>
+
+            <div class="ws-compass-readings">
+                <span class="ws-label">Wind coming from</span>
+                <strong id="ws-compass-direction">--</strong>
+                <span id="ws-compass-speed">Speed: --</span>
+                <span id="ws-compass-gust">Gust: --</span>
+            </div>
+
+        </div>
+
+        <h2 data-ws-page="rainfall" data-ws-section="rain-statistics">Rainfall statistics</h2>
+<div data-ws-page="rainfall" class="ws-panel ws-table-wrapper">
+
+            <table class="ws-sensor-table">
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Traditional</th>
+                        <th>Piezo</th>
+                    </tr>
+                </thead>
+                <tbody id="ws-rain-statistics"></tbody>
+            </table>
+
+        </div>
+
+        <section id="ws-extra-section" hidden>
+            <h2 data-ws-page="sensors" data-ws-section="extra">Additional environmental sensors</h2>
+<div data-ws-page="sensors" id="ws-extra-sensors" class="ws-grid"></div>
+        </section>
+
+        <section id="ws-lightning-section" hidden>
+
+            <h2 data-ws-page="live" data-ws-section="lightning">Lightning detection</h2>
+<div data-ws-page="live" class="ws-grid">
+
+                <div class="ws-card">
+                    <span class="ws-label">Strike count</span>
+                    <strong id="ws-lightning-count">--</strong>
+                    <small>Gateway reported count</small>
+                </div>
+
+                <div class="ws-card">
+                    <span class="ws-label">Last strike distance</span>
+                    <strong id="ws-lightning-distance">--</strong>
+                    <small>Last detected lightning</small>
+                </div>
+
+                <div class="ws-card">
+                    <span class="ws-label">Last detected strike</span>
+                    <strong id="ws-lightning-date">--</strong>
+                    <small>Gateway local time</small>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <h2 data-ws-page="sensors" data-ws-section="health">Sensor health</h2>
+<div data-ws-page="sensors" class="ws-panel">
+
+        <div class="ws-sensor-summary">
+            <strong id="ws-sensor-count">Detecting sensors...</strong>
+            <span id="ws-sensor-status"></span>
+        </div>
+
+        <div class="ws-progress">
+            <div id="ws-progress-fill"></div>
+        </div>
+
+        <div class="ws-table-wrapper">
+            <table class="ws-sensor-table">
+                <thead>
+                    <tr>
+                        <th>Sensor</th>
+                        <th>Model</th>
+                        <th>RSSI</th><th>Signal</th><th>Battery code</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="ws-sensor-table"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+
+    <section data-ws-page="history" hidden>
+        <h2>Historical data</h2>
+        <div class="ws-panel ws-placeholder">
+            <h3>Coming soon</h3>
+            <p>Historical recording and interactive weather graphs will be available after database integration.</p>
+        </div>
+    </section>
+
+    <section data-ws-page="reports" hidden>
+        <h2>Weather reports</h2>
+        <div class="ws-panel ws-placeholder">
+            <h3>Coming soon</h3>
+            <p>Daily, monthly, seasonal and annual weather reports will be available here.</p>
+        </div>
+    </section>
+
+
+<section data-ws-page="settings" hidden>
+
+    <h2>WeatherStation settings</h2>
+
+    <div class="ws-panel ws-settings-panel">
+        <h3>Gateway configuration</h3>
+        <p>Configure your local Ecowitt gateway connection.</p>
+
+        <label for="ws-setting-ip">Gateway IP address</label>
+
+        <div class="ws-setting-row">
+            <input id="ws-setting-ip"
+                   type="text"
+                   placeholder="192.168.1.100"
+                   maxlength="15">
+
+            <button id="ws-test-gateway" type="button">
+                Test connection
+            </button>
+        </div>
+
+        <p id="ws-test-result" role="status"></p>
+    </div>
+
+    <div class="ws-panel ws-settings-panel">
+        <h3>Measurement units</h3>
+        <p>Choose how measurements are displayed in WeatherStation.</p>
+
+        <div class="ws-settings-grid">
+
+            <label>
+                Temperature
+                <select id="ws-unit-temperature">
+                    <option value="C">Celsius (°C)</option>
+                    <option value="F">Fahrenheit (°F)</option>
+                </select>
+            </label>
+
+            <label>
+                Wind speed
+                <select id="ws-unit-wind">
+                    <option value="mph">Miles per hour</option>
+                    <option value="km/h">Kilometres per hour</option>
+                    <option value="m/s">Metres per second</option>
+                    <option value="kn">Knots</option>
+                </select>
+            </label>
+
+            <label>
+                Rainfall
+                <select id="ws-unit-rain">
+                    <option value="mm">Millimetres</option>
+                    <option value="in">Inches</option>
+                </select>
+            </label>
+
+            <label>
+                Atmospheric pressure
+                <select id="ws-unit-pressure">
+                    <option value="hPa">Hectopascals</option>
+                    <option value="inHg">Inches of mercury</option>
+                    <option value="kPa">Kilopascals</option>
+                </select>
+            </label>
+
+            <label>
+                Lightning distance
+                <select id="ws-unit-distance">
+                    <option value="mi">Miles</option>
+                    <option value="km">Kilometres</option>
+                </select>
+            </label>
+
+        </div>
+    </div>
+
+    <div class="ws-panel ws-settings-panel">
+        <h3>Custom sensor names</h3>
+        <p>Give your registered sensors meaningful names.
+           Leave a name empty to use the original gateway name.</p>
+
+        <div class="ws-table-wrapper">
+            <table class="ws-sensor-table">
+                <thead>
+                    <tr>
+                        <th>Original name</th>
+                        <th>Model</th>
+                        <th>Sensor ID</th>
+                        <th>Custom name</th>
+                    </tr>
+                </thead>
+                <tbody id="ws-setting-sensors"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="ws-settings-actions">
+        <button id="ws-save-settings"
+                class="primary"
+                type="button"
+                disabled>
+            Save settings
+        </button>
+
+        <span id="ws-settings-result" role="status"></span>
+    </div>
+
+</section>
+
+
+<footer class="ws-footer">
+        WeatherStation v0.1.0 · Development
+        · Automatic refresh every 30 seconds
+    </footer>
+
+</div>
+</div>

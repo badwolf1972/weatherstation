@@ -1,0 +1,27 @@
+# Development and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Private configuration
+.env
+.env.*
+config.local.php
+
+# Temporary files and logs
+*.log
+*.tmp
+*.bak
+*.sql
+*.tar.gz
+*.zip
+
+# Dependencies
+node_modules/
+vendor/
+
+# Build and release directories
+build/
+dist/
