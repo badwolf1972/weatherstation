@@ -17,7 +17,9 @@
         pm25: 'PM2.5',
         pm25_average: 'PM2.5 (24-hour average)',
         aqi: 'Air quality index',
-        rssi: 'Signal strength (RSSI)'
+        rssi: 'Signal strength (RSSI)',
+        battery_code: 'Battery status code',
+        availability: 'Sensor availability'
     };
 
     function sensorKey(sensor) {
@@ -216,6 +218,10 @@
             return '--';
         }
 
+        if (unit === 'code') {
+            return value.toFixed(0);
+        }
+
         let decimals = 1;
 
         if (unit === 'kPa') {
@@ -302,9 +308,16 @@
 
         const unit = displayUnit(data.unit, preferences);
 
+        const isBattery = data.metric === 'battery_code';
+        const isAvailability = data.metric === 'availability';
+
         const points = data.points.map(point => ({
             timestamp: point.timestamp,
-            average: convert(point.average, data.unit, preferences),
+            average: convert(
+                isBattery ? point.latest : point.average,
+                data.unit,
+                preferences
+            ),
             min: convert(point.min, data.unit, preferences),
             max: convert(point.max, data.unit, preferences),
             samples: point.samples
@@ -370,6 +383,16 @@
             max = Math.min(100, max);
         }
 
+        if (isBattery) {
+            min = Math.max(0, Math.floor(min));
+            max = Math.max(min + 1, Math.ceil(max));
+        }
+
+        if (isAvailability) {
+            min = 0;
+            max = 100;
+        }
+
         const start = points[0].timestamp;
 
         const end = Math.max(
@@ -393,9 +416,11 @@
 
         // Horizontal grid and measurement labels.
 
-        for (let i = 0; i <= 5; i++) {
+        const tickCount = isBattery ? max - min : 5;
 
-            const value = max - (max - min) * i / 5;
+        for (let i = 0; i <= tickCount; i++) {
+
+            const value = max - (max - min) * i / tickCount;
             const position = y(value);
 
             svg.appendChild(svgElement('line', {
@@ -507,9 +532,21 @@
             } else {
 
                 svg.appendChild(svgElement('polyline', {
-                    points: group.map(point =>
-                        `${x(point.timestamp)},${y(point.average)}`
-                    ).join(' '),
+                    points: group.flatMap((point, index) => {
+
+                        const current =
+                            `${x(point.timestamp)},${y(point.average)}`;
+
+                        if (isBattery && index > 0) {
+                            return [
+                                `${x(point.timestamp)},${y(group[index - 1].average)}`,
+                                current
+                            ];
+                        }
+
+                        return [current];
+
+                    }).join(' '),
                     fill: 'none',
                     stroke: LINE,
                     'stroke-width': 2.5,
@@ -591,7 +628,8 @@
 
             tooltip.textContent =
                 new Date(point.timestamp * 1000).toLocaleString()
-                + '\nAverage: ' + format(point.average, unit)
+                + (isBattery ? '\nLatest code: ' : '\nAverage: ')
+                + format(point.average, unit)
                 + '\nMinimum: ' + format(point.min, unit)
                 + '\nMaximum: ' + format(point.max, unit)
                 + '\nSamples: ' + point.samples;
@@ -634,6 +672,15 @@
         const selector = $('ws-history-metric');
 
         button.disabled = true;
+
+        $('ws-history-avg-label').textContent =
+            selector.value === 'battery_code'
+                ? 'Latest code' : 'Average';
+
+        $('ws-history-legend-label').textContent =
+            selector.value === 'battery_code'
+                ? 'Latest code' : 'Average reading';
+
         status.textContent = 'Loading historical data...';
 
         $('ws-history-chart').replaceChildren();
@@ -687,6 +734,13 @@
             $('ws-history-title').textContent = title;
 
             const stats = data.statistics;
+            const isBattery = data.metric === 'battery_code';
+
+            $('ws-history-avg-label').textContent =
+                isBattery ? 'Latest code' : 'Average';
+
+            $('ws-history-legend-label').textContent =
+                isBattery ? 'Latest code' : 'Average reading';
 
             $('ws-history-min').textContent = format(
                 convert(stats.min, data.unit, preferences),
@@ -694,7 +748,11 @@
             );
 
             $('ws-history-avg').textContent = format(
-                convert(stats.average, data.unit, preferences),
+                convert(
+                    isBattery ? stats.latest : stats.average,
+                    data.unit,
+                    preferences
+                ),
                 unit
             );
 
@@ -717,6 +775,16 @@
                 + ' valid observations';
 
             drawChart(data, preferences);
+
+            if (data.metric === 'battery_code') {
+                $('ws-history-resolution').textContent +=
+                    ' · Raw battery codes, not percentages';
+            }
+
+            if (data.metric === 'availability') {
+                $('ws-history-resolution').textContent +=
+                    ' · Gateway-observed availability';
+            }
 
         } catch (error) {
 

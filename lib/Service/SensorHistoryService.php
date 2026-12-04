@@ -104,6 +104,8 @@ class SensorHistoryService {
                     self::MODEL_METRICS[$model] ?? [];
 
                 $metrics[] = 'rssi';
+                $metrics[] = 'battery_code';
+                $metrics[] = 'availability';
 
                 $sensors[] = [
                     'sensor_id' => $id,

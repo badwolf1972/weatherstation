@@ -34,6 +34,8 @@ class HistoryService {
         'pm25_average'  => 'µg/m³',
         'aqi'           => '',
         'rssi'          => 'dBm',
+        'battery_code'  => 'code',
+        'availability'  => '%',
     ];
 
     public function __construct(
@@ -96,11 +98,15 @@ class HistoryService {
 
         $resolution = $this->resolution($to - $from);
 
+        $isBattery = $metric === 'battery_code';
+        $isAvailability = $metric === 'availability';
+        $column = $isAvailability ? 'rssi' : $metric;
+
         $qb = $this->db->getQueryBuilder();
 
         if ($isSensor) {
 
-            $qb->select('o.sample_slot', 's.' . $metric)
+            $qb->select('o.sample_slot', 's.' . $column)
                 ->from('weatherstation_obs', 'o')
                 ->innerJoin(
                     'o',
@@ -157,6 +163,10 @@ class HistoryService {
             );
         }
 
+        if ($isBattery) {
+            $qb->addSelect('s.rssi');
+        }
+
         $result = $qb->executeQuery();
 
         $buckets = [];
@@ -165,6 +175,7 @@ class HistoryService {
         $maximum = null;
         $sum = 0.0;
         $count = 0;
+        $latest = null;
 
         try {
 
@@ -182,20 +193,39 @@ class HistoryService {
                     $buckets[$bucket] = [
                         'timestamp' => $bucket,
                         'sum' => 0.0,
+                        'latest' => null,
                         'count' => 0,
                         'min' => null,
                         'max' => null,
                     ];
                 }
 
-                if ($row[$metric] === null) {
-                    continue;
+                if ($isAvailability) {
+                    $value = $row['rssi'] !== null
+                        && (float) $row['rssi'] < 0
+                        ? 100.0 : 0.0;
+                } else {
+                    if ($row[$metric] === null) {
+                        continue;
+                    }
+
+                    $value = (float) $row[$metric];
+
+                    if ($isBattery && (
+                        $value === 9.0 ||
+                        $value < 0 ||
+                        $row['rssi'] === null ||
+                        (float) $row['rssi'] >= 0
+                    )) {
+                        continue;
+                    }
                 }
 
-                $value = (float) $row[$metric];
+                $latest = $value;
 
                 $entry = &$buckets[$bucket];
 
+                $entry['latest'] = $value;
                 $entry['sum'] += $value;
                 $entry['count']++;
 
@@ -256,10 +286,13 @@ class HistoryService {
 
             $points[] = [
                 'timestamp' => $timestamp,
-                'average' => round(
-                    $bucket['sum'] / $bucket['count'],
-                    4
-                ),
+                'average' => $isBattery
+                    ? null
+                    : round(
+                        $bucket['sum'] / $bucket['count'],
+                        4
+                    ),
+                'latest' => $bucket['latest'],
                 'min' => round($bucket['min'], 4),
                 'max' => round($bucket['max'], 4),
                 'samples' => $bucket['count'],
@@ -268,6 +301,7 @@ class HistoryService {
 
         return [
             'metric' => $metric,
+            'aggregation' => $isBattery ? 'latest' : 'average',
             'unit' => $metrics[$metric],
             'sensor_id' => $sensorId,
             'sensor_model' => $sensorModel,
@@ -279,8 +313,9 @@ class HistoryService {
                     ? null : round($minimum, 4),
                 'max' => $maximum === null
                     ? null : round($maximum, 4),
-                'average' => $count > 0
+                'average' => !$isBattery && $count > 0
                     ? round($sum / $count, 4) : null,
+                'latest' => $latest,
                 'samples' => $count,
             ],
             'points' => $points,

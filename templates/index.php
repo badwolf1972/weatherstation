@@ -552,7 +552,7 @@ script('weatherstation', 'rainfall');
             </div>
 
             <div class="ws-panel ws-history-stat">
-                <span>Average</span>
+                <span id="ws-history-avg-label">Average</span>
                 <strong id="ws-history-avg">--</strong>
             </div>
 
@@ -582,7 +582,7 @@ script('weatherstation', 'rainfall');
 
             <div class="ws-history-legend">
                 <span class="ws-history-legend-line"></span>
-                Average reading
+                <span id="ws-history-legend-label">Average reading</span>
                 <span class="ws-history-legend-band"></span>
                 Minimum / maximum range
             </div>
