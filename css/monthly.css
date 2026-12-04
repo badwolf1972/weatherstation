@@ -1,0 +1,224 @@
+/* WeatherStation monthly reporting interface */
+
+#ws-report-monthly-view {
+    min-width: 0;
+}
+
+#ws-monthly-previous,
+#ws-monthly-next {
+    min-width: 40px;
+    font-size: 22px;
+}
+
+#ws-monthly-status,
+#ws-monthly-period-status,
+#ws-monthly-coverage-detail {
+    color: var(--color-text-maxcontrast);
+    font-size: 13px;
+}
+
+#ws-monthly-status {
+    margin-top: 14px;
+}
+
+#ws-monthly-coverage-value {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+#ws-monthly-coverage-bar {
+    display: block;
+    width: 100%;
+    height: 12px;
+    margin: 12px 0;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    appearance: none;
+    background: var(--color-background-dark);
+    accent-color: var(--color-primary-element);
+}
+
+#ws-monthly-coverage-bar::-webkit-progress-bar {
+    background: var(--color-background-dark);
+    border-radius: 8px;
+}
+
+#ws-monthly-coverage-bar::-webkit-progress-value {
+    background: var(--color-primary-element);
+    border-radius: 8px;
+}
+
+#ws-monthly-coverage-bar::-moz-progress-bar {
+    background: var(--color-primary-element);
+    border-radius: 8px;
+}
+
+/* Monthly charts */
+
+#ws-reports .ws-monthly-chart-panel {
+    margin: 20px 0 26px;
+    min-width: 0;
+}
+
+#ws-reports .ws-monthly-chart {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    margin-top: 16px;
+}
+
+#ws-reports .ws-monthly-chart svg {
+    display: block;
+    width: 100%;
+    min-width: 600px;
+    height: auto;
+    font-family: inherit;
+}
+
+#ws-reports .ws-monthly-chart-note {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--color-text-maxcontrast);
+    margin: 12px 0;
+}
+
+#ws-reports .ws-monthly-chart-empty {
+    padding: 40px 16px;
+    text-align: center;
+    color: var(--color-text-maxcontrast);
+}
+
+#ws-reports .ws-monthly-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px 24px;
+    padding: 12px 0;
+    font-size: 13px;
+}
+
+#ws-reports .ws-monthly-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#ws-reports .ws-monthly-legend-swatch {
+    display: inline-block;
+    width: 16px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+/* Chart colours */
+
+#ws-report-monthly-view {
+    --ws-monthly-temp-min: #438bd1;
+    --ws-monthly-temp-avg: #36a269;
+    --ws-monthly-temp-max: #e26755;
+    --ws-monthly-rain-traditional: #438bd1;
+    --ws-monthly-rain-piezo: #e3a044;
+}
+
+#ws-reports .ws-monthly-gridline {
+    stroke: var(--color-border);
+    stroke-width: 1;
+}
+
+#ws-reports .ws-monthly-axis-label {
+    fill: var(--color-text-maxcontrast);
+    font-size: 12px;
+}
+
+#ws-reports .ws-monthly-partial {
+    opacity: 0.55;
+}
+
+/* Daily breakdown table */
+
+#ws-monthly-days td,
+#ws-monthly-days th {
+    font-variant-numeric: tabular-nums;
+}
+
+#ws-reports .ws-monthly-date-link {
+    background: transparent;
+    border: 0;
+    padding: 4px 6px;
+    margin: 0;
+    min-height: 32px;
+    color: var(--color-main-text);
+    text-decoration: underline;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#ws-reports .ws-monthly-date-link:hover {
+    background: var(--color-background-dark);
+    border-radius: var(--border-radius, 6px);
+}
+
+#ws-reports .ws-monthly-date-link:focus-visible {
+    outline: 2px solid var(--color-primary-element);
+    outline-offset: 2px;
+}
+
+#ws-reports .ws-monthly-day-status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+#ws-reports .ws-monthly-status-complete {
+    color: var(--color-success-text, var(--color-main-text));
+    background: var(--color-background-hover);
+    border-left: 3px solid var(--color-success, #36a269);
+}
+
+#ws-reports .ws-monthly-status-partial {
+    color: var(--color-main-text);
+    background: var(--color-background-hover);
+    border-left: 3px solid var(--color-warning, #e3a044);
+}
+
+#ws-reports .ws-monthly-status-current {
+    color: var(--color-main-text);
+    background: var(--color-background-hover);
+    border-left: 3px solid var(--color-primary-element);
+}
+
+#ws-reports .ws-monthly-status-missing,
+#ws-reports .ws-monthly-status-future {
+    color: var(--color-text-maxcontrast);
+    background: var(--color-background-hover);
+    border-left: 3px solid var(--color-border);
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+
+    #ws-monthly-coverage-value {
+        font-size: 24px;
+    }
+
+    #ws-monthly-month {
+        min-width: 140px;
+        max-width: 100%;
+    }
+
+    #ws-reports .ws-monthly-chart-legend {
+        gap: 10px 16px;
+        font-size: 12px;
+    }
+
+    #ws-reports .ws-monthly-chart-panel {
+        padding: 12px;
+    }
+}

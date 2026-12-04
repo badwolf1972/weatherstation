@@ -171,7 +171,8 @@ class WeatherStatisticsService {
 
     public function getDailyStatistics(
         string $date,
-        string $timezone = 'UTC'
+        string $timezone = 'UTC',
+        bool $includeAggregation = false
     ): array {
 
         $zone = new DateTimeZone($timezone);
@@ -356,7 +357,12 @@ class WeatherStatisticsService {
             $result->closeCursor();
         }
 
+        $measurementSums = [];
+
         foreach (self::METRICS as $metric => $unit) {
+
+            $measurementSums[$metric] =
+                $statistics[$metric]['sum'];
 
             $statistics[$metric] =
                 $this->finishStatistics(
@@ -415,7 +421,7 @@ class WeatherStatisticsService {
             $frost = false;
         }
 
-        return [
+        $report = [
             'date' => $date,
             'timezone' => $timezone,
             'from' => $from,
@@ -488,5 +494,23 @@ class WeatherStatisticsService {
                 'threshold_c' => 0,
             ],
         ];
+
+        if ($includeAggregation) {
+
+            $report['aggregation'] = [
+                'measurement_sums' => $measurementSums,
+
+                'wind' => [
+                    'x' => $windX,
+                    'y' => $windY,
+                    'weight' => $windWeight,
+                    'samples' => $directionSamples,
+                ],
+
+                'solar_wh_m2' => $solarEnergy,
+            ];
+        }
+
+        return $report;
     }
 }

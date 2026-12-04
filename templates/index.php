@@ -3,10 +3,16 @@ style('weatherstation', 'style');
 style('weatherstation', 'history');
 style('weatherstation', 'rainfall');
 style('weatherstation', 'reports');
+style('weatherstation', 'monthly');
 script('weatherstation', 'dashboard');
 script('weatherstation', 'history');
 script('weatherstation', 'rainfall');
+script('weatherstation', 'report-common');
+script('weatherstation', 'report-navigation');
 script('weatherstation', 'reports');
+script('weatherstation', 'monthly-charts');
+script('weatherstation', 'monthly-tables');
+script('weatherstation', 'monthly');
 ?>
 
 <div id="ws-shell">
@@ -611,13 +617,17 @@ script('weatherstation', 'reports');
 
                 <button type="button"
                         class="ws-report-tab active"
+                        id="ws-report-tab-daily"
+                        aria-controls="ws-report-daily-view"
                         aria-pressed="true">
                     Daily
                 </button>
 
                 <button type="button"
                         class="ws-report-tab"
-                        disabled>
+                        id="ws-report-tab-monthly"
+                        aria-controls="ws-report-monthly-view"
+                        aria-pressed="false">
                     Monthly
                 </button>
 
@@ -634,6 +644,8 @@ script('weatherstation', 'reports');
                 </button>
 
             </div>
+
+            <div id="ws-report-daily-controls">
 
             <div class="ws-report-date-controls">
 
@@ -674,7 +686,54 @@ script('weatherstation', 'reports');
                 Select a date to view its weather report.
             </p>
 
+            </div>
+
+            <div id="ws-report-monthly-controls" hidden>
+
+                <div class="ws-report-date-controls">
+
+                    <button type="button"
+                            id="ws-monthly-previous"
+                            aria-label="Previous month">
+                        &#8249;
+                    </button>
+
+                    <label for="ws-monthly-month">
+                        Report month
+                    </label>
+
+                    <input type="month"
+                           id="ws-monthly-month">
+
+                    <button type="button"
+                            id="ws-monthly-next"
+                            aria-label="Next month">
+                        &#8250;
+                    </button>
+
+                    <button type="button"
+                            id="ws-monthly-current">
+                        Current month
+                    </button>
+
+                    <button type="button"
+                            id="ws-monthly-load">
+                        Load report
+                    </button>
+
+                </div>
+
+                <p id="ws-monthly-status"
+                   role="status"
+                   aria-live="polite">
+                    Select a month to view its weather report.
+                </p>
+
+            </div>
+
         </div>
+
+        <div id="ws-report-daily-view">
 
         <div id="ws-report-content" hidden>
 
@@ -776,6 +835,186 @@ script('weatherstation', 'reports');
                     solar radiation samples and does not
                     extrapolate missing observations.
                 </p>
+
+            </div>
+
+        </div>
+
+
+        </div>
+
+        <div id="ws-report-monthly-view" hidden>
+
+            <div id="ws-monthly-content" hidden>
+
+                <div class="ws-panel ws-report-coverage">
+
+                    <div class="ws-report-heading">
+                        <h3>Recording coverage</h3>
+                        <span id="ws-monthly-period-status">--</span>
+                    </div>
+
+                    <div class="ws-monthly-coverage-value"
+                         id="ws-monthly-coverage-value">--</div>
+
+                    <progress id="ws-monthly-coverage-bar"
+                              aria-label="Full-month recording coverage"
+                              max="100"
+                              value="0">
+                    </progress>
+
+                    <p id="ws-monthly-coverage-detail">--</p>
+
+                    <p id="ws-monthly-coverage-warning"
+                       class="ws-report-warning"
+                       hidden></p>
+
+                </div>
+
+                <h3>Monthly weather summary</h3>
+
+                <div id="ws-monthly-summary"
+                     class="ws-report-grid"></div>
+
+                <div class="ws-panel ws-monthly-chart-panel">
+
+                    <h3>Daily outdoor temperatures</h3>
+
+                    <div id="ws-monthly-temperature-chart"
+                         class="ws-monthly-chart"></div>
+
+                    <p class="ws-monthly-chart-note">
+                        Recorded daily minimum, average and maximum
+                        temperatures. Missing observations are not
+                        interpolated.
+                    </p>
+
+                </div>
+
+                <h3>Monthly rainfall statistics</h3>
+
+                <div id="ws-monthly-rainfall"
+                     class="ws-report-grid"></div>
+
+                <div class="ws-panel ws-monthly-chart-panel">
+
+                    <h3>Daily rainfall comparison</h3>
+
+                    <div id="ws-monthly-rainfall-chart"
+                         class="ws-monthly-chart"></div>
+
+                    <p class="ws-monthly-chart-note">
+                        Traditional and piezoelectric rainfall
+                        accumulation. Partial records may
+                        underestimate daily rainfall.
+                    </p>
+
+                </div>
+
+                <h3>Solar radiation and weather events</h3>
+
+                <div id="ws-monthly-events"
+                     class="ws-report-grid"></div>
+
+                <div class="ws-panel ws-report-details">
+
+                    <h3>Daily breakdown</h3>
+
+                    <p class="ws-monthly-chart-note">
+                        Select a date to open its detailed daily report.
+                    </p>
+
+                    <div class="ws-report-table-wrapper">
+
+                        <table class="ws-report-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Minimum temp.</th>
+                                    <th>Average temp.</th>
+                                    <th>Maximum temp.</th>
+                                    <th>Humidity</th>
+                                    <th>Average wind</th>
+                                    <th>Maximum gust</th>
+                                    <th>Traditional rain</th>
+                                    <th>Piezo rain</th>
+                                    <th>Solar energy</th>
+                                    <th>Air frost</th>
+                                    <th>Coverage</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="ws-monthly-days"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <div class="ws-panel ws-report-details">
+
+                    <h3>Detailed measurement statistics</h3>
+
+                    <div class="ws-report-table-wrapper">
+
+                        <table class="ws-report-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Measurement</th>
+                                    <th>Minimum</th>
+                                    <th>Date and time</th>
+                                    <th>Average</th>
+                                    <th>Maximum</th>
+                                    <th>Date and time</th>
+                                    <th>Samples</th>
+                                    <th>Coverage</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="ws-monthly-measurements"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <div class="ws-panel ws-report-notes">
+
+                    <h3>About this report</h3>
+
+                    <p id="ws-monthly-timezone">--</p>
+
+                    <p>
+                        Monthly averages are weighted by the number
+                        of recorded observations, rather than
+                        averaging daily averages.
+                    </p>
+
+                    <p>
+                        Rainfall totals represent known accumulation.
+                        Rainfall spanning missing daily boundaries
+                        may contribute to the monthly total without
+                        being assigned to a particular day.
+                    </p>
+
+                    <p>
+                        Missing observations are not treated as zero.
+                        Dry days and frost-free days require
+                        sufficient complete records.
+                    </p>
+
+                    <p>
+                        Solar irradiation is estimated from recorded
+                        five-minute observations without
+                        extrapolating missing samples.
+                    </p>
+
+                </div>
 
             </div>
 

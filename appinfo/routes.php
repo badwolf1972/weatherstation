@@ -20,5 +20,6 @@ return [
         ['name' => 'rainfallHistory#index', 'url' => '/api/rainfall/history', 'verb' => 'GET'],
 
         ['name' => 'reports#daily', 'url' => '/api/reports/daily', 'verb' => 'GET'],
+        ['name' => 'reports#monthly', 'url' => '/api/reports/monthly', 'verb' => 'GET'],
     ],
 ];
