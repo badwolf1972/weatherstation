@@ -61,7 +61,7 @@ script('weatherstation', 'history');
         </button>
 
     </nav>
-    <div class="ws-nav-version">Version 0.1.0</div>
+    <div class="ws-nav-version">Version <?php p($_['version']); ?></div>
 </aside>
 
 <div id="weatherstation-dashboard">
@@ -586,7 +586,7 @@ script('weatherstation', 'history');
 
 
 <footer class="ws-footer">
-        WeatherStation v0.1.0 · Development
+        WeatherStation v<?php p($_['version']); ?> · Development
         · Automatic refresh every 30 seconds
     </footer>
 

@@ -73,7 +73,7 @@
 
 #ws-history-chart {
     width: 100%;
-    min-height: 300px;
+    min-height: 240px;
 }
 
 #ws-history-chart svg {

@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- Interactive historical weather graphs.
+- Historical data API with validated date ranges.
+- Support for 13 historical weather measurements.
+- Automatic time-based data aggregation.
+- Date range selection from 24 hours to one year.
+- Custom historical date ranges.
+- Minimum, maximum and average statistics.
+- Interactive graph crosshairs and tooltips.
+- Minimum and maximum range shading.
+- Historical graph measurement unit preferences.
+- Native SVG graph rendering without external dependencies.
+- Automatic application version display.
+
+### Improved
+
+- Responsive historical graph layout.
+- Wind speed and vapour pressure deficit display precision.
+- Graph scaling for non-negative measurements.
+- Relative humidity axis limits.
+- Explicit graph gaps for missing observations.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

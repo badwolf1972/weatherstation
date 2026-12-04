@@ -105,8 +105,15 @@
             return '--';
         }
 
-        const decimals = unit === 'inHg' || unit === 'kPa'
-            ? 2 : 1;
+        let decimals = 1;
+
+        if (unit === 'kPa') {
+            decimals = 3;
+        } else if ([
+            'inHg', 'mph', 'km/h', 'm/s', 'kn'
+        ].includes(unit)) {
+            decimals = 2;
+        }
 
         return value.toFixed(decimals)
             + (unit ? ' ' + unit : '');
@@ -201,7 +208,7 @@
         }
 
         const width = 1000;
-        const height = 360;
+        const height = 280;
 
         const left = 82;
         const right = 24;
@@ -220,6 +227,30 @@
 
         min -= padding;
         max += padding;
+
+        // These measurements cannot be negative.
+        if ([
+            'outdoor_humidity',
+            'indoor_humidity',
+            'vpd',
+            'pressure_relative',
+            'pressure_absolute',
+            'wind_speed',
+            'wind_gust',
+            'wind_daily_max',
+            'solar_radiation',
+            'uv_index'
+        ].includes(data.metric)) {
+            min = Math.max(0, min);
+        }
+
+        // Relative humidity cannot exceed 100%.
+        if ([
+            'outdoor_humidity',
+            'indoor_humidity'
+        ].includes(data.metric)) {
+            max = Math.min(100, max);
+        }
 
         const start = points[0].timestamp;
 
