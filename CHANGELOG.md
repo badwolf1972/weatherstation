@@ -1,5 +1,64 @@
 # Changelog
 
+## [0.5.0] - 2026-12-04
+
+### Added
+
+- Daily weather statistics and reports.
+- Monthly weather reports with daily breakdowns.
+- Meteorological seasonal weather reports.
+- Annual weather reports with monthly breakdowns.
+- Northern and Southern Hemisphere seasonal support.
+- Interactive report charts and drill-down navigation.
+- Observation coverage and completeness statistics.
+- Estimated solar irradiation statistics.
+- Frost and frost-free day statistics.
+- Wind direction statistics using vector averaging.
+- Wettest day and maximum rainfall intensity statistics.
+- Wet, dry and unknown rainfall day classification.
+- Automatic gateway rainfall configuration discovery.
+- Persistent historical rainfall configuration tracking.
+- Automatic rainfall configuration reconfirmation.
+- Calendar-aware rainfall counter reset detection.
+- Multi-counter rainfall recovery.
+- Gateway replacement and configuration change detection.
+- Automated rainfall regression and calendar equivalence tests.
+- Full-year synthetic rainfall benchmark tests.
+
+### Improved
+
+- Daily statistics reuse within seasonal and annual reports.
+- Rainfall reset calendar object reuse.
+- Timezone object reuse during rainfall calculations.
+- Fast calendar processing for ordinary recording intervals.
+- Annual report generation performance.
+- Rainfall uncertainty and recording gap detection.
+- Rainfall counter agreement validation.
+- Handling of scheduled rainfall counter resets.
+- Leap-year and daylight-saving calendar handling.
+
+### Performance
+
+- Approximately 50 percent reduction in annual report
+  generation time on the development benchmark server.
+- Tested with over 1.37 million synthetic database records.
+- Approximately 192 MiB peak PHP memory during annual reporting.
+- Identical complete annual report output before and after
+  the final calendar optimisations.
+- All 76 rainfall regression tests passed.
+- All 641,232 calendar equivalence comparisons passed.
+
+### Compatibility
+
+- Existing historical weather observations are preserved.
+- Adds a rainfall configuration history database table.
+- Requires the standard Nextcloud application upgrade process.
+- No additional external services required.
+- Developed and tested using the Ecowitt GW1100 gateway.
+- Non-default gateway reset mappings require further
+  hardware and firmware compatibility verification.
+
+
 ## [0.4.0] - 2026-12-04
 
 ### Added

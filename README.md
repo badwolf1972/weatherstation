@@ -6,7 +6,7 @@ and analysing environmental sensor data.
 
 ## Current version
 
-0.4.0 — Development release
+0.5.0 — Development release
 
 ## Features
 
@@ -41,6 +41,22 @@ and analysing environmental sensor data.
 - Interactive graph tooltips and crosshairs
 - Minimum, maximum and average statistics
 - Native SVG graphs without external dependencies
+- Daily weather statistics and reports
+- Monthly weather reports and daily breakdowns
+- Meteorological seasonal weather reports
+- Annual weather reports and monthly breakdowns
+- Northern and Southern Hemisphere seasonal support
+- Interactive report charts and drill-down navigation
+- Temperature, humidity, pressure and wind statistics
+- Estimated solar irradiation and frost statistics
+- Wettest day and rainfall intensity statistics
+- Wet, dry and unknown rainfall day classification
+- Observation and rainfall coverage reporting
+- Automatic gateway rainfall configuration discovery
+- Historical rainfall configuration tracking
+- Calendar-aware rainfall counter recovery
+- Rainfall configuration and gateway change detection
+- Optimised annual and seasonal report processing
 
 ## Requirements
 
@@ -74,6 +90,69 @@ Sensor availability represents the proportion of recorded
 observations in which the gateway reported a sensor signal.
 It does not measure continuous uptime or packet delivery rates.
 
+## Weather reports
+
+WeatherStation provides daily, monthly, seasonal and annual
+reports using locally recorded historical observations.
+
+Reports include measurement statistics, rainfall totals,
+maximum rainfall intensity, observation coverage, estimated
+solar irradiation and frost information.
+
+Meteorological seasons are calculated using the configured
+station timezone and hemisphere.
+
+Incomplete recording periods are identified explicitly.
+Missing observations are not treated as zero measurements.
+
+## Rainfall counter recovery
+
+WeatherStation discovers rainfall reset settings from compatible
+Ecowitt gateways and maintains a history of observed configurations.
+
+Daily, weekly, monthly and annual rainfall counters are compared
+to recover rainfall accumulation across scheduled counter resets
+where sufficient evidence is available.
+
+Uncertain intervals, contradictory counter readings and gateway
+configuration changes are identified rather than silently
+inventing rainfall totals.
+
+Historical intervals recorded before configuration discovery
+may have reduced reset detection confidence.
+
+Non-default gateway reset settings have been tested in software,
+but their interpretation has not yet been verified across all
+gateway models and firmware versions.
+
+## Performance and testing
+
+Version 0.5.0 includes optimised report generation and rainfall
+calendar processing.
+
+A synthetic leap-year benchmark using MariaDB contained:
+
+- 105,409 weather observation records, including an end boundary
+- 210,818 rainfall records
+- 1,054,090 wireless sensor records
+- 366 days of five-minute weather observations
+
+Annual report generation improved from approximately 23.15
+seconds to 11.49 seconds on the development server, a reduction
+of approximately 50 percent.
+
+Peak PHP memory usage was approximately 192 MiB.
+
+Complete annual report output was verified as byte-for-byte
+identical before and after the final calendar optimisations.
+
+Automated testing includes 76 rainfall regression tests and
+641,232 calendar equivalence comparisons across six timezone
+and reset configurations.
+
+Benchmark timings are hardware-dependent and were measured
+using a synthetic UTC dataset.
+
 ## Privacy
 
 WeatherStation communicates directly with the weather station
@@ -86,10 +165,7 @@ Nextcloud's application configuration.
 
 ## Development roadmap
 
-- Daily, monthly and annual statistics
 - Year-on-year weather comparisons
-- Seasonal weather reports
-- InfluxDB integration
 - Historical data export
 - Extended weather station compatibility
 
