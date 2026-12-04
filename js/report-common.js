@@ -19,6 +19,7 @@
 
     let preferences = {
         station_timezone: 'UTC',
+        station_hemisphere: 'north',
         units: {
             temperature: 'C',
             wind: 'mph',

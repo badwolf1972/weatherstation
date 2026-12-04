@@ -230,11 +230,12 @@
         }
     }
 
-    function renderMeasurements(report) {
+    function renderMeasurements(
+        report,
+        targetId = 'ws-monthly-measurements'
+    ) {
 
-        const target = element(
-            'ws-monthly-measurements'
-        );
+        const target = element(targetId);
 
         target.replaceChildren();
 

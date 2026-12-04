@@ -4,15 +4,20 @@ style('weatherstation', 'history');
 style('weatherstation', 'rainfall');
 style('weatherstation', 'reports');
 style('weatherstation', 'monthly');
+style('weatherstation', 'seasonal');
 script('weatherstation', 'dashboard');
 script('weatherstation', 'history');
 script('weatherstation', 'rainfall');
 script('weatherstation', 'report-common');
+script('weatherstation', 'period-cards');
 script('weatherstation', 'report-navigation');
 script('weatherstation', 'reports');
 script('weatherstation', 'monthly-charts');
 script('weatherstation', 'monthly-tables');
 script('weatherstation', 'monthly');
+script('weatherstation', 'seasonal-charts');
+script('weatherstation', 'seasonal-tables');
+script('weatherstation', 'seasonal');
 ?>
 
 <div id="ws-shell">
@@ -633,7 +638,9 @@ script('weatherstation', 'monthly');
 
                 <button type="button"
                         class="ws-report-tab"
-                        disabled>
+                        id="ws-report-tab-seasonal"
+                        aria-controls="ws-report-seasonal-view"
+                        aria-pressed="false">
                     Seasonal
                 </button>
 
@@ -730,6 +737,8 @@ script('weatherstation', 'monthly');
                 </p>
 
             </div>
+
+            <?php require __DIR__ . '/seasonal-controls.php'; ?>
 
         </div>
 
@@ -1020,6 +1029,8 @@ script('weatherstation', 'monthly');
 
         </div>
 
+        <?php require __DIR__ . '/seasonal.php'; ?>
+
     </section>
 
 
@@ -1120,6 +1131,32 @@ script('weatherstation', 'monthly');
         </div>
 
         <p>Daylight saving time is handled automatically.</p>
+    </div>
+
+    <div class="ws-panel ws-settings-panel">
+        <h3>Station hemisphere</h3>
+
+        <p>Choose the hemisphere in which your weather station
+           is located. This determines the calendar months used
+           for meteorological seasonal reports.</p>
+
+        <div class="ws-settings-grid">
+            <label>
+                Hemisphere
+                <select id="ws-setting-hemisphere">
+                    <option value="north">
+                        Northern Hemisphere
+                    </option>
+                    <option value="south">
+                        Southern Hemisphere
+                    </option>
+                </select>
+            </label>
+        </div>
+
+        <p>Northern winter and southern summer run from
+           December to February. Changing this setting does
+           not modify recorded weather observations.</p>
     </div>
 
     <div class="ws-panel ws-settings-panel">

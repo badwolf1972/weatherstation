@@ -233,6 +233,9 @@
             document.getElementById('ws-setting-timezone').value =
                 preferences.station_timezone || 'UTC';
 
+            document.getElementById('ws-setting-hemisphere').value =
+                preferences.station_hemisphere || 'north';
+
             for (const [key, value] of
                 Object.entries(preferences.units)) {
 
@@ -313,6 +316,10 @@
             'ws-setting-timezone'
         ).value;
 
+        const station_hemisphere = document.getElementById(
+            'ws-setting-hemisphere'
+        ).value;
+
         const units = {};
         const sensor_names = {...preferences.sensor_names};
 
@@ -348,7 +355,8 @@
                 gateway_ip,
                 units,
                 sensor_names,
-                station_timezone
+                station_timezone,
+                station_hemisphere
             });
 
             preferences = result.data;

@@ -67,6 +67,11 @@ class ConfigurationController extends Controller {
                     'station_timezone',
                     'UTC'
                 ),
+                'station_hemisphere' => $this->config->getAppValue(
+                    self::APP,
+                    'station_hemisphere',
+                    'north'
+                ),
                 'units' => $units,
                 'sensor_names' => (object) (
                     is_array($names) ? $names : []
@@ -79,7 +84,8 @@ class ConfigurationController extends Controller {
         string $gateway_ip,
         array $units,
         array $sensor_names,
-        ?string $station_timezone = null
+        ?string $station_timezone = null,
+        ?string $station_hemisphere = null
     ): DataResponse {
 
         $gateway_ip = trim($gateway_ip);
@@ -110,6 +116,20 @@ class ConfigurationController extends Controller {
             return new DataResponse([
                 'success' => false,
                 'error' => 'Invalid station timezone.',
+            ], 400);
+        }
+
+        if (
+            $station_hemisphere !== null &&
+            !in_array(
+                $station_hemisphere,
+                ['north', 'south'],
+                true
+            )
+        ) {
+            return new DataResponse([
+                'success' => false,
+                'error' => 'Invalid station hemisphere.',
             ], 400);
         }
 
@@ -161,6 +181,14 @@ class ConfigurationController extends Controller {
                 self::APP,
                 'station_timezone',
                 $station_timezone
+            );
+        }
+
+        if ($station_hemisphere !== null) {
+            $this->config->setAppValue(
+                self::APP,
+                'station_hemisphere',
+                $station_hemisphere
             );
         }
 

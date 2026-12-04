@@ -12,6 +12,12 @@
             tab: 'ws-report-tab-monthly',
             controls: 'ws-report-monthly-controls',
             view: 'ws-report-monthly-view'
+        },
+
+        seasonal: {
+            tab: 'ws-report-tab-seasonal',
+            controls: 'ws-report-seasonal-controls',
+            view: 'ws-report-seasonal-view'
         }
     };
 

@@ -116,7 +116,9 @@
         maximum,
         unit,
         decimals,
-        description
+        description,
+        labelFormatter = date => String(Number(date.slice(-2))),
+        axisTitle = 'Day of month'
     ) {
 
         const width = 1000;
@@ -194,7 +196,7 @@
                     y: height - bottom + 22,
                     'text-anchor': 'middle',
                     class: 'ws-monthly-axis-label'
-                }, String(Number(date.slice(-2))))
+                }, labelFormatter(date))
             );
         });
 
@@ -204,7 +206,7 @@
                 y: height - 5,
                 'text-anchor': 'middle',
                 class: 'ws-monthly-axis-label'
-            }, 'Day of month')
+            }, axisTitle)
         );
 
         target.replaceChildren(svg);
@@ -544,6 +546,15 @@
             ])
         );
     }
+
+    window.WeatherStationChartHelpers = Object.freeze({
+        svgNode,
+        temperature,
+        rainfall,
+        emptyChart,
+        createLegend,
+        createChart
+    });
 
     window.WeatherStationMonthlyCharts = Object.freeze({
         renderTemperature,

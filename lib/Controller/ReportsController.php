@@ -11,6 +11,7 @@ use OCP\IConfig;
 use Psr\Log\LoggerInterface;
 use OCA\WeatherStation\Service\WeatherStatisticsService;
 use OCA\WeatherStation\Service\PeriodStatisticsService;
+use OCA\WeatherStation\Service\SeasonStatisticsService;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
@@ -22,6 +23,7 @@ class ReportsController extends Controller {
         IRequest $request,
         private WeatherStatisticsService $statistics,
         private PeriodStatisticsService $periodStatistics,
+        private SeasonStatisticsService $seasonStatistics,
         private IConfig $config,
         private LoggerInterface $logger
     ) {
@@ -134,6 +136,82 @@ class ReportsController extends Controller {
             return new DataResponse([
                 'success' => false,
                 'error' => 'Unable to generate monthly weather report.',
+            ], 500);
+        }
+    }
+
+    public function seasonal(
+        string $year = '',
+        string $season = ''
+    ): DataResponse {
+
+        try {
+
+            $timezone = $this->config->getAppValue(
+                'weatherstation',
+                'station_timezone',
+                'UTC'
+            );
+
+            $hemisphere = $this->config->getAppValue(
+                'weatherstation',
+                'station_hemisphere',
+                'north'
+            );
+
+            if ($year === '' && $season === '') {
+
+                $report = $this->seasonStatistics
+                    ->getCurrentSeasonStatistics(
+                        $hemisphere,
+                        $timezone
+                    );
+
+            } else {
+
+                if (
+                    !preg_match('/^[0-9]{4}$/D', $year)
+                    || $season === ''
+                ) {
+                    throw new InvalidArgumentException(
+                        'Supply a valid year and season.'
+                    );
+                }
+
+                $report = $this->seasonStatistics
+                    ->getSeasonStatistics(
+                        (int) $year,
+                        $season,
+                        $hemisphere,
+                        $timezone
+                    );
+            }
+
+            return new DataResponse([
+                'success' => true,
+                'data' => $report,
+            ]);
+
+        } catch (InvalidArgumentException $e) {
+
+            return new DataResponse([
+                'success' => false,
+                'error' => $e->getMessage(),
+            ], 400);
+
+        } catch (Throwable $e) {
+
+            $this->logger->error(
+                'WeatherStation: Seasonal report generation failed.',
+                [
+                    'app' => 'weatherstation',
+                    'exception' => $e,
+                ]
+            );
+
+            return new DataResponse([
+                'success' => false,
+                'error' => 'Unable to generate seasonal weather report.',
             ], 500);
         }
     }
