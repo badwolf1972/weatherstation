@@ -4,8 +4,8 @@
     <id>weatherstation</id>
     <name>WeatherStation</name>
     <summary>Personal weather station monitoring and analysis</summary>
-    <description>Monitor personal weather stations with live sensor readings, historical graphs, weather comparisons, sensor health monitoring and detailed seasonal reports.</description>
-    <version>0.3.0</version>
+    <description>Monitor personal weather stations with live sensor readings, historical weather graphs, rainfall comparisons and wireless sensor health monitoring.</description>
+    <version>0.4.0</version>
     <licence>agpl</licence>
     <author>Martin Cooper</author>
     <namespace>WeatherStation</namespace>

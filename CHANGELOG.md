@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.4.0] - 2026-12-04
+
+### Added
+
+- Historical rainfall accumulation graphs.
+- Historical rainfall intensity graphs.
+- Hourly and daily rainfall aggregation.
+- Traditional and piezoelectric rainfall comparison.
+- Rainfall totals and maximum intensity statistics.
+- Rainfall data coverage reporting.
+- Rainfall counter reset and recording gap detection.
+- Configurable weather station timezone.
+- Timezone-aware daily rainfall aggregation.
+- Daylight saving time handling for daily rainfall totals.
+- Historical wireless sensor discovery and selection.
+- Historical temperature and humidity graphs for wireless sensors.
+- Historical soil moisture graphs.
+- Historical PM2.5, average PM2.5 and AQI graphs.
+- Historical RSSI signal strength graphs.
+- Historical battery status code graphs.
+- Gateway-observed sensor availability graphs.
+- Dynamic graph legends for battery status measurements.
+
+### Improved
+
+- Historical sensor identification using physical sensor IDs.
+- Support for custom sensor names in historical graphs.
+- Missing-data handling for offline wireless sensors.
+- Integer graph scaling for battery status codes.
+- Stepped graph rendering for battery status changes.
+- Rainfall graph axis scaling and measurement precision.
+- Historical rainfall measurement unit conversion.
+
+### Compatibility
+
+- Existing historical observations remain compatible.
+- No additional database tables or external services required.
+- Developed and tested using the Ecowitt GW1100 gateway.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
