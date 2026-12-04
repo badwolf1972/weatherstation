@@ -45,76 +45,83 @@ class SeasonStatisticsService {
             );
         }
 
-        $report = $this->periodStatistics
-            ->getPeriodStatistics(
-                $calendar['start_date'],
-                $calendar['end_date_exclusive'],
-                $timezone
-            );
+        $this->periodStatistics->beginReportReuse();
 
-        $monthlyBreakdown = [];
-
-        $currentMonth = $now->format('Y-m');
-
-        foreach ($calendar['months'] as $month) {
-
-            if ($month > $currentMonth) {
-
-                $monthlyBreakdown[] = [
-                    'month' => $month,
-                    'future' => true,
-                    'period_finished' => false,
-                    'coverage' => null,
-                    'measurements' => null,
-                    'rainfall' => null,
-                    'wind_direction' => null,
-                    'solar_irradiation' => null,
-                    'frost' => null,
-                ];
-
-                continue;
-            }
-
-            $monthly = $this->periodStatistics
-                ->getMonthlyStatistics(
-                    $month,
+        try {
+            $report = $this->periodStatistics
+                ->getPeriodStatistics(
+                    $calendar['start_date'],
+                    $calendar['end_date_exclusive'],
                     $timezone
                 );
 
-            $rainfall = $monthly['rainfall'];
+            $monthlyBreakdown = [];
 
-            foreach ($rainfall as &$sensor) {
-                unset($sensor['daily_breakdown']);
+            $currentMonth = $now->format('Y-m');
+
+            foreach ($calendar['months'] as $month) {
+
+                if ($month > $currentMonth) {
+
+                    $monthlyBreakdown[] = [
+                        'month' => $month,
+                        'future' => true,
+                        'period_finished' => false,
+                        'coverage' => null,
+                        'measurements' => null,
+                        'rainfall' => null,
+                        'wind_direction' => null,
+                        'solar_irradiation' => null,
+                        'frost' => null,
+                    ];
+
+                    continue;
+                }
+
+                $monthly = $this->periodStatistics
+                    ->getMonthlyStatistics(
+                        $month,
+                        $timezone
+                    );
+
+                $rainfall = $monthly['rainfall'];
+
+                foreach ($rainfall as &$sensor) {
+                    unset($sensor['daily_breakdown']);
+                }
+
+                unset($sensor);
+
+                $monthlyBreakdown[] = [
+                    'month' => $month,
+                    'future' => false,
+                    'period_finished' =>
+                        $monthly['period_finished'],
+                    'coverage' =>
+                        $monthly['coverage'],
+                    'measurements' =>
+                        $monthly['measurements'],
+                    'rainfall' =>
+                        $rainfall,
+                    'wind_direction' =>
+                        $monthly['wind_direction'],
+                    'solar_irradiation' =>
+                        $monthly['solar_irradiation'],
+                    'frost' =>
+                        $monthly['frost'],
+                ];
             }
 
-            unset($sensor);
+            $report['season'] = $calendar;
 
-            $monthlyBreakdown[] = [
-                'month' => $month,
-                'future' => false,
-                'period_finished' =>
-                    $monthly['period_finished'],
-                'coverage' =>
-                    $monthly['coverage'],
-                'measurements' =>
-                    $monthly['measurements'],
-                'rainfall' =>
-                    $rainfall,
-                'wind_direction' =>
-                    $monthly['wind_direction'],
-                'solar_irradiation' =>
-                    $monthly['solar_irradiation'],
-                'frost' =>
-                    $monthly['frost'],
-            ];
+            $report['monthly_breakdown'] =
+                $monthlyBreakdown;
+
+            return $report;
+
+        } finally {
+            $this->periodStatistics->endReportReuse();
         }
-
-        $report['season'] = $calendar;
-
-        $report['monthly_breakdown'] =
-            $monthlyBreakdown;
-
-        return $report;
     }
 
     public function getCurrentSeasonStatistics(

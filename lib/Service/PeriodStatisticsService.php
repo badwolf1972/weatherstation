@@ -10,6 +10,50 @@ use InvalidArgumentException;
 
 class PeriodStatisticsService {
 
+    private bool $reuseDailyReports = false;
+
+    private array $dailyReportCache = [];
+
+    public function beginReportReuse(): void {
+        $this->dailyReportCache = [];
+        $this->reuseDailyReports = true;
+    }
+
+    public function endReportReuse(): void {
+        $this->dailyReportCache = [];
+        $this->reuseDailyReports = false;
+    }
+
+    private function getDailyReport(
+        string $date,
+        string $timezone
+    ): array {
+
+        if (!$this->reuseDailyReports) {
+            return $this->dailyStatistics
+                ->getDailyStatistics(
+                    $date,
+                    $timezone,
+                    true
+                );
+        }
+
+        $key = $timezone . ':' . $date;
+
+        if (!isset($this->dailyReportCache[$key])) {
+
+            $this->dailyReportCache[$key] =
+                $this->dailyStatistics
+                    ->getDailyStatistics(
+                        $date,
+                        $timezone,
+                        true
+                    );
+        }
+
+        return $this->dailyReportCache[$key];
+    }
+
     public function __construct(
         private WeatherStatisticsService $dailyStatistics,
         private PeriodRainfallService $periodRainfall
@@ -141,12 +185,10 @@ class PeriodStatisticsService {
 
             $date = $day->format('Y-m-d');
 
-            $report = $this->dailyStatistics
-                ->getDailyStatistics(
-                    $date,
-                    $timezone,
-                    true
-                );
+            $report = $this->getDailyReport(
+                $date,
+                $timezone
+            );
 
             $elapsedDays++;
 

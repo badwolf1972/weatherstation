@@ -48,82 +48,89 @@ class AnnualStatisticsService {
             $year + 1
         );
 
-        $report = $this->periodStatistics
-            ->getPeriodStatistics(
-                $startDate,
-                $endDate,
-                $timezone
-            );
+        $this->periodStatistics->beginReportReuse();
 
-        $monthlyBreakdown = [];
-
-        $currentMonth = $now->format('Y-m');
-
-        for ($number = 1; $number <= 12; $number++) {
-
-            $month = sprintf(
-                '%04d-%02d',
-                $year,
-                $number
-            );
-
-            if ($month > $currentMonth) {
-
-                $monthlyBreakdown[] = [
-                    'month' => $month,
-                    'future' => true,
-                    'period_finished' => false,
-                    'coverage' => null,
-                    'measurements' => null,
-                    'rainfall' => null,
-                    'wind_direction' => null,
-                    'solar_irradiation' => null,
-                    'frost' => null,
-                ];
-
-                continue;
-            }
-
-            $monthly = $this->periodStatistics
-                ->getMonthlyStatistics(
-                    $month,
+        try {
+            $report = $this->periodStatistics
+                ->getPeriodStatistics(
+                    $startDate,
+                    $endDate,
                     $timezone
                 );
 
-            $rainfall = $monthly['rainfall'];
+            $monthlyBreakdown = [];
 
-            foreach ($rainfall as &$sensor) {
-                unset($sensor['daily_breakdown']);
+            $currentMonth = $now->format('Y-m');
+
+            for ($number = 1; $number <= 12; $number++) {
+
+                $month = sprintf(
+                    '%04d-%02d',
+                    $year,
+                    $number
+                );
+
+                if ($month > $currentMonth) {
+
+                    $monthlyBreakdown[] = [
+                        'month' => $month,
+                        'future' => true,
+                        'period_finished' => false,
+                        'coverage' => null,
+                        'measurements' => null,
+                        'rainfall' => null,
+                        'wind_direction' => null,
+                        'solar_irradiation' => null,
+                        'frost' => null,
+                    ];
+
+                    continue;
+                }
+
+                $monthly = $this->periodStatistics
+                    ->getMonthlyStatistics(
+                        $month,
+                        $timezone
+                    );
+
+                $rainfall = $monthly['rainfall'];
+
+                foreach ($rainfall as &$sensor) {
+                    unset($sensor['daily_breakdown']);
+                }
+
+                unset($sensor);
+
+                $monthlyBreakdown[] = [
+                    'month' => $month,
+                    'future' => false,
+                    'period_finished' =>
+                        $monthly['period_finished'],
+                    'coverage' =>
+                        $monthly['coverage'],
+                    'measurements' =>
+                        $monthly['measurements'],
+                    'rainfall' =>
+                        $rainfall,
+                    'wind_direction' =>
+                        $monthly['wind_direction'],
+                    'solar_irradiation' =>
+                        $monthly['solar_irradiation'],
+                    'frost' =>
+                        $monthly['frost'],
+                ];
             }
 
-            unset($sensor);
+            $report['year'] = $year;
 
-            $monthlyBreakdown[] = [
-                'month' => $month,
-                'future' => false,
-                'period_finished' =>
-                    $monthly['period_finished'],
-                'coverage' =>
-                    $monthly['coverage'],
-                'measurements' =>
-                    $monthly['measurements'],
-                'rainfall' =>
-                    $rainfall,
-                'wind_direction' =>
-                    $monthly['wind_direction'],
-                'solar_irradiation' =>
-                    $monthly['solar_irradiation'],
-                'frost' =>
-                    $monthly['frost'],
-            ];
+            $report['monthly_breakdown'] =
+                $monthlyBreakdown;
+
+            return $report;
+
+        } finally {
+            $this->periodStatistics->endReportReuse();
         }
-
-        $report['year'] = $year;
-
-        $report['monthly_breakdown'] =
-            $monthlyBreakdown;
-
-        return $report;
     }
 
     public function getCurrentAnnualStatistics(
