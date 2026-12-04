@@ -230,6 +230,9 @@
             document.getElementById('ws-setting-ip').value =
                 preferences.gateway_ip;
 
+            document.getElementById('ws-setting-timezone').value =
+                preferences.station_timezone || 'UTC';
+
             for (const [key, value] of
                 Object.entries(preferences.units)) {
 
@@ -306,6 +309,10 @@
             'ws-setting-ip'
         ).value.trim();
 
+        const station_timezone = document.getElementById(
+            'ws-setting-timezone'
+        ).value;
+
         const units = {};
         const sensor_names = {...preferences.sensor_names};
 
@@ -340,7 +347,8 @@
             const result = await api('configuration', {
                 gateway_ip,
                 units,
-                sensor_names
+                sensor_names,
+                station_timezone
             });
 
             preferences = result.data;

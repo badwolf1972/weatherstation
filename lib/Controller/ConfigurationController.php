@@ -62,6 +62,11 @@ class ConfigurationController extends Controller {
                     'gateway_ip',
                     ''
                 ),
+                'station_timezone' => $this->config->getAppValue(
+                    self::APP,
+                    'station_timezone',
+                    'UTC'
+                ),
                 'units' => $units,
                 'sensor_names' => (object) (
                     is_array($names) ? $names : []
@@ -73,7 +78,8 @@ class ConfigurationController extends Controller {
     public function save(
         string $gateway_ip,
         array $units,
-        array $sensor_names
+        array $sensor_names,
+        ?string $station_timezone = null
     ): DataResponse {
 
         $gateway_ip = trim($gateway_ip);
@@ -92,6 +98,19 @@ class ConfigurationController extends Controller {
                     'error' => 'Invalid measurement unit: ' . $key,
                 ], 400);
             }
+        }
+
+        if ($station_timezone !== null &&
+            !in_array(
+                $station_timezone,
+                \DateTimeZone::listIdentifiers(),
+                true
+            )
+        ) {
+            return new DataResponse([
+                'success' => false,
+                'error' => 'Invalid station timezone.',
+            ], 400);
         }
 
         $cleanNames = [];
@@ -136,6 +155,14 @@ class ConfigurationController extends Controller {
                 JSON_THROW_ON_ERROR
             )
         );
+
+        if ($station_timezone !== null) {
+            $this->config->setAppValue(
+                self::APP,
+                'station_timezone',
+                $station_timezone
+            );
+        }
 
         return $this->index();
     }

@@ -1,8 +1,10 @@
 <?php
 style('weatherstation', 'style');
 style('weatherstation', 'history');
+style('weatherstation', 'rainfall');
 script('weatherstation', 'dashboard');
 script('weatherstation', 'history');
+script('weatherstation', 'rainfall');
 ?>
 
 <div id="ws-shell">
@@ -290,7 +292,125 @@ script('weatherstation', 'history');
 
         </div>
 
-        <section id="ws-extra-section" hidden>
+
+
+    <section data-ws-page="rainfall"
+             id="ws-rainfall-history">
+
+        <h2>Historical rainfall comparison</h2>
+
+        <div class="ws-panel ws-history-controls">
+
+            <div class="ws-history-field">
+                <label for="ws-rain-range">Date range</label>
+                <select id="ws-rain-range">
+                    <option value="today">Today</option>
+                    <option value="86400">Last 24 hours</option>
+                    <option value="604800">Last 7 days</option>
+                    <option value="2592000">Last 30 days</option>
+                    <option value="7776000">Last 90 days</option>
+                    <option value="31536000">Last year</option>
+                    <option value="custom">Custom range</option>
+                </select>
+            </div>
+
+            <div class="ws-history-field">
+                <label for="ws-rain-resolution">Resolution</label>
+                <select id="ws-rain-resolution">
+                    <option value="auto">Automatic</option>
+                    <option value="hourly">Hourly</option>
+                    <option value="daily">Daily</option>
+                </select>
+            </div>
+
+            <div id="ws-rain-custom" hidden>
+                <div class="ws-history-field">
+                    <label for="ws-rain-from">From</label>
+                    <input id="ws-rain-from" type="date">
+                </div>
+
+                <div class="ws-history-field">
+                    <label for="ws-rain-to">To</label>
+                    <input id="ws-rain-to" type="date">
+                </div>
+            </div>
+
+            <button id="ws-rain-load" type="button">
+                Load rainfall history
+            </button>
+
+        </div>
+
+        <div class="ws-history-statistics">
+
+            <div class="ws-panel ws-history-stat">
+                <span>Traditional accumulation</span>
+                <strong id="ws-rain-traditional-total">--</strong>
+                <span id="ws-rain-traditional-coverage">--</span>
+            </div>
+
+            <div class="ws-panel ws-history-stat">
+                <span>Piezoelectric accumulation</span>
+                <strong id="ws-rain-piezo-total">--</strong>
+                <span id="ws-rain-piezo-coverage">--</span>
+            </div>
+
+            <div class="ws-panel ws-history-stat">
+                <span>Traditional maximum rate</span>
+                <strong id="ws-rain-traditional-rate">--</strong>
+            </div>
+
+            <div class="ws-panel ws-history-stat">
+                <span>Piezoelectric maximum rate</span>
+                <strong id="ws-rain-piezo-rate">--</strong>
+            </div>
+
+        </div>
+
+        <div id="ws-rain-status" role="status">
+            Select a date range to load rainfall history.
+        </div>
+
+        <div class="ws-panel ws-rain-chart-panel">
+
+            <h3>Rainfall accumulation</h3>
+
+            <div id="ws-rain-accumulation-chart"
+                 class="ws-rain-chart"></div>
+
+            <div class="ws-rain-legend">
+                <span class="ws-rain-key ws-rain-traditional"></span>
+                Traditional
+                <span class="ws-rain-key ws-rain-piezo"></span>
+                Piezoelectric
+                <span class="ws-rain-key ws-rain-incomplete"></span>
+                Incomplete period
+            </div>
+
+        </div>
+
+        <div class="ws-panel ws-rain-chart-panel">
+
+            <h3>Maximum observed rainfall intensity</h3>
+
+            <div id="ws-rain-intensity-chart"
+                 class="ws-rain-chart"></div>
+
+            <div class="ws-rain-legend">
+                <span class="ws-rain-key ws-rain-traditional"></span>
+                Traditional
+                <span class="ws-rain-key ws-rain-piezo"></span>
+                Piezoelectric
+            </div>
+
+        </div>
+
+        <p id="ws-rain-information"></p>
+
+    </section>
+
+    <section id="ws-extra-section" hidden>
+
             <h2 data-ws-page="sensors" data-ws-section="extra">Additional environmental sensors</h2>
 <div data-ws-page="sensors" id="ws-extra-sensors" class="ws-grid"></div>
         </section>
@@ -549,6 +669,29 @@ script('weatherstation', 'history');
             </label>
 
         </div>
+    </div>
+
+    <div class="ws-panel ws-settings-panel">
+        <h3>Station timezone</h3>
+
+        <p>Choose the local timezone of your weather station.
+           This is used for daily rainfall aggregation and
+           historical rainfall date ranges.</p>
+
+        <div class="ws-settings-grid">
+            <label>
+                Timezone
+                <select id="ws-setting-timezone">
+                    <?php foreach (\DateTimeZone::listIdentifiers() as $timezone): ?>
+                        <option value="<?php p($timezone); ?>">
+                            <?php p($timezone); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+        </div>
+
+        <p>Daylight saving time is handled automatically.</p>
     </div>
 
     <div class="ws-panel ws-settings-panel">
