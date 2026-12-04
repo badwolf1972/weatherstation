@@ -1,6 +1,8 @@
 <?php
 style('weatherstation', 'style');
+style('weatherstation', 'history');
 script('weatherstation', 'dashboard');
+script('weatherstation', 'history');
 ?>
 
 <div id="ws-shell">
@@ -352,11 +354,116 @@ script('weatherstation', 'dashboard');
 
 
     <section data-ws-page="history" hidden>
+
         <h2>Historical data</h2>
-        <div class="ws-panel ws-placeholder">
-            <h3>Coming soon</h3>
-            <p>Historical recording and interactive weather graphs will be available after database integration.</p>
+
+        <div class="ws-panel ws-history-controls">
+
+            <div class="ws-history-field">
+                <label for="ws-history-metric">Measurement</label>
+                <select id="ws-history-metric">
+                    <optgroup label="Temperature">
+                        <option value="outdoor_temp">Outdoor temperature</option>
+                        <option value="indoor_temp">Indoor temperature</option>
+                        <option value="feels_like">Feels like</option>
+                        <option value="dew_point">Dew point</option>
+                    </optgroup>
+                    <optgroup label="Humidity">
+                        <option value="outdoor_humidity">Outdoor humidity</option>
+                        <option value="indoor_humidity">Indoor humidity</option>
+                        <option value="vpd">Vapour pressure deficit</option>
+                    </optgroup>
+                    <optgroup label="Atmospheric pressure">
+                        <option value="pressure_relative">Relative pressure</option>
+                        <option value="pressure_absolute">Absolute pressure</option>
+                    </optgroup>
+                    <optgroup label="Wind">
+                        <option value="wind_speed">Wind speed</option>
+                        <option value="wind_gust">Wind gust</option>
+                    </optgroup>
+                    <optgroup label="Solar and UV">
+                        <option value="solar_radiation">Solar radiation</option>
+                        <option value="uv_index">UV index</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="ws-history-field">
+                <label for="ws-history-range">Date range</label>
+                <select id="ws-history-range">
+                    <option value="86400">Last 24 hours</option>
+                    <option value="604800">Last 7 days</option>
+                    <option value="2592000">Last 30 days</option>
+                    <option value="7776000">Last 90 days</option>
+                    <option value="31536000">Last year</option>
+                    <option value="custom">Custom dates</option>
+                </select>
+            </div>
+
+            <div id="ws-history-custom" hidden>
+                <div class="ws-history-field">
+                    <label for="ws-history-from">From</label>
+                    <input id="ws-history-from" type="date">
+                </div>
+                <div class="ws-history-field">
+                    <label for="ws-history-to">To</label>
+                    <input id="ws-history-to" type="date">
+                </div>
+            </div>
+
+            <button id="ws-history-load" type="button">
+                Update graph
+            </button>
+
         </div>
+
+        <div class="ws-history-statistics">
+
+            <div class="ws-panel ws-history-stat">
+                <span>Minimum</span>
+                <strong id="ws-history-min">--</strong>
+            </div>
+
+            <div class="ws-panel ws-history-stat">
+                <span>Average</span>
+                <strong id="ws-history-avg">--</strong>
+            </div>
+
+            <div class="ws-panel ws-history-stat">
+                <span>Maximum</span>
+                <strong id="ws-history-max">--</strong>
+            </div>
+
+            <div class="ws-panel ws-history-stat">
+                <span>Recorded samples</span>
+                <strong id="ws-history-count">--</strong>
+            </div>
+
+        </div>
+
+        <div class="ws-panel ws-history-chart-panel">
+
+            <h3 id="ws-history-title">Outdoor temperature</h3>
+
+            <div id="ws-history-status" role="status">
+                Waiting for historical data...
+            </div>
+
+            <div id="ws-history-chart"></div>
+
+            <div id="ws-history-tooltip" hidden></div>
+
+            <div class="ws-history-legend">
+                <span class="ws-history-legend-line"></span>
+                Average reading
+                <span class="ws-history-legend-band"></span>
+                Minimum / maximum range
+            </div>
+
+            <p id="ws-history-resolution"></p>
+
+        </div>
+
     </section>
 
     <section data-ws-page="reports" hidden>

@@ -1,0 +1,142 @@
+#weatherstation-dashboard .ws-history-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.ws-history-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ws-history-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-maxcontrast);
+}
+
+.ws-history-field select,
+.ws-history-field input {
+    min-height: 38px;
+    min-width: 160px;
+}
+
+#ws-history-custom:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#ws-history-custom[hidden] {
+    display: none;
+}
+
+.ws-history-statistics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.ws-history-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ws-history-stat span {
+    font-size: 13px;
+    color: var(--color-text-maxcontrast);
+}
+
+.ws-history-stat strong {
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+#ws-history-min {
+    color: #4a9de8;
+}
+
+#ws-history-max {
+    color: #e58a45;
+}
+
+.ws-history-chart-panel {
+    position: relative;
+    min-width: 0;
+}
+
+#ws-history-chart {
+    width: 100%;
+    min-height: 300px;
+}
+
+#ws-history-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+#ws-history-status,
+#ws-history-resolution {
+    font-size: 13px;
+    color: var(--color-text-maxcontrast);
+}
+
+#ws-history-tooltip {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-main-background);
+    color: var(--color-main-text);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    font-size: 13px;
+    white-space: pre-line;
+}
+
+.ws-history-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--color-text-maxcontrast);
+    margin-top: 14px;
+}
+
+.ws-history-legend-line {
+    display: inline-block;
+    width: 24px;
+    height: 3px;
+    background: #4a9de8;
+}
+
+.ws-history-legend-band {
+    display: inline-block;
+    width: 24px;
+    height: 12px;
+    background: rgba(74, 157, 232, 0.22);
+}
+
+@media (max-width: 700px) {
+    .ws-history-controls {
+        align-items: stretch;
+    }
+
+    .ws-history-field {
+        flex: 1 1 100%;
+    }
+
+    .ws-history-stat strong {
+        font-size: 23px;
+    }
+}

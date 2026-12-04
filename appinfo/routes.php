@@ -13,5 +13,7 @@ return [
         ['name' => 'configuration#index', 'url' => '/api/configuration', 'verb' => 'GET'],
         ['name' => 'configuration#save', 'url' => '/api/configuration', 'verb' => 'POST'],
         ['name' => 'configuration#test', 'url' => '/api/configuration/test', 'verb' => 'POST'],
+
+        ['name' => 'history#index', 'url' => '/api/history', 'verb' => 'GET'],
     ],
 ];
