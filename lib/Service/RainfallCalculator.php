@@ -6,6 +6,8 @@ namespace OCA\WeatherStation\Service;
 
 class RainfallCalculator {
 
+    private ?RainfallResetCalendar $resetCalendar = null;
+
     private const SAMPLE_INTERVAL = 300;
 
     private const COUNTERS = [
@@ -92,7 +94,8 @@ class RainfallCalculator {
                 return $result;
             }
 
-            $calendar = new RainfallResetCalendar();
+            $calendar = $this->resetCalendar
+                ??= new RainfallResetCalendar();
 
             $scheduledResets = $calendar->crossedResets(
                 $recordedFrom,

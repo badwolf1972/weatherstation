@@ -10,6 +10,8 @@ use InvalidArgumentException;
 
 class RainfallResetCalendar {
 
+    private array $timezoneCache = [];
+
     private function localTime(
         int $timestamp,
         DateTimeZone $timezone
@@ -32,9 +34,10 @@ class RainfallResetCalendar {
             );
         }
 
-        $timezone = new DateTimeZone(
-            $configuration['timezone']
-        );
+        $timezoneName = $configuration['timezone'];
+
+        $timezone = $this->timezoneCache[$timezoneName]
+            ??= new DateTimeZone($timezoneName);
 
         $hour = (int) $configuration['daily_reset_hour'];
         $weekday = (int) $configuration['weekly_reset_day'];
@@ -48,6 +51,17 @@ class RainfallResetCalendar {
             throw new InvalidArgumentException(
                 'Invalid rainfall reset configuration.'
             );
+        }
+
+        // Ordinary UTC intervals within the same day
+        // cannot cross a midnight reset boundary.
+        if (
+            $configuration['timezone'] === 'UTC'
+            && $hour === 0
+            && $from >= 0
+            && intdiv($from, 86400) === intdiv($to, 86400)
+        ) {
+            return [];
         }
 
         $start = $this->localTime($from, $timezone);
