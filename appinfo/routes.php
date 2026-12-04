@@ -15,6 +15,7 @@ return [
         ['name' => 'configuration#test', 'url' => '/api/configuration/test', 'verb' => 'POST'],
 
         ['name' => 'history#index', 'url' => '/api/history', 'verb' => 'GET'],
+        ['name' => 'history#sensors', 'url' => '/api/history/sensors', 'verb' => 'GET'],
 
         ['name' => 'rainfallHistory#index', 'url' => '/api/rainfall/history', 'verb' => 'GET'],
     ],

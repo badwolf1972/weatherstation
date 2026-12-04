@@ -7,6 +7,117 @@
     const $ = id => document.getElementById(id);
 
     let requestId = 0;
+    let historicalSensors = [];
+    let stationMetrics = [];
+
+    const SENSOR_METRICS = {
+        temperature: 'Temperature',
+        humidity: 'Humidity',
+        soil_moisture: 'Soil moisture',
+        pm25: 'PM2.5',
+        pm25_average: 'PM2.5 (24-hour average)',
+        aqi: 'Air quality index',
+        rssi: 'Signal strength (RSSI)'
+    };
+
+    function sensorKey(sensor) {
+        return sensor.sensor_model + ':' + sensor.sensor_id;
+    }
+
+    function selectedSensor() {
+
+        const source = $('ws-history-source').value;
+
+        return historicalSensors.find(
+            sensor => sensorKey(sensor) === source
+        ) || null;
+    }
+
+    async function loadHistoricalSensors() {
+
+        const selector = $('ws-history-source');
+
+        try {
+
+            const sensors = await api('history/sensors');
+
+            const previous = selector.value;
+
+            historicalSensors = sensors;
+
+            selector.replaceChildren(
+                new Option('Main weather station', 'station')
+            );
+
+            sensors.forEach(sensor => {
+
+                let label = sensor.name;
+
+                if (sensor.name !== sensor.default_name) {
+                    label += ' (' + sensor.default_name + ')';
+                }
+
+                label += ' [' + sensor.sensor_id + ']';
+
+                selector.add(
+                    new Option(label, sensorKey(sensor))
+                );
+            });
+
+            if (Array.from(selector.options).some(
+                option => option.value === previous
+            )) {
+                selector.value = previous;
+            }
+
+            return true;
+
+        } catch (error) {
+
+            console.error(
+                'WeatherStation sensor discovery:',
+                error
+            );
+
+            return false;
+        }
+    }
+
+    function updateMetricSelector() {
+
+        const selector = $('ws-history-metric');
+        const previous = selector.value;
+        const sensor = selectedSensor();
+
+        selector.replaceChildren();
+
+        if (!sensor) {
+
+            stationMetrics.forEach(node => {
+                selector.appendChild(node.cloneNode(true));
+            });
+
+        } else {
+
+            sensor.metrics.forEach(metric => {
+
+                if (SENSOR_METRICS[metric]) {
+                    selector.add(
+                        new Option(
+                            SENSOR_METRICS[metric],
+                            metric
+                        )
+                    );
+                }
+            });
+        }
+
+        if (Array.from(selector.options).some(
+            option => option.value === previous
+        )) {
+            selector.value = previous;
+        }
+    }
 
     function svgElement(tag, attributes = {}, text = null) {
         const element = document.createElementNS(NS, tag);
@@ -239,15 +350,22 @@
             'wind_gust',
             'wind_daily_max',
             'solar_radiation',
-            'uv_index'
+            'uv_index',
+            'humidity',
+            'soil_moisture',
+            'pm25',
+            'pm25_average',
+            'aqi'
         ].includes(data.metric)) {
             min = Math.max(0, min);
         }
 
-        // Relative humidity cannot exceed 100%.
+        // Humidity and soil moisture percentage limits.
         if ([
             'outdoor_humidity',
-            'indoor_humidity'
+            'indoor_humidity',
+            'humidity',
+            'soil_moisture'
         ].includes(data.metric)) {
             max = Math.min(100, max);
         }
@@ -541,8 +659,20 @@
                 to: String(range.to)
             });
 
-            const title =
+            const sensor = selectedSensor();
+
+            if (sensor) {
+
+                query.set('sensor_id', sensor.sensor_id);
+                query.set('sensor_model', sensor.sensor_model);
+            }
+
+            const measurement =
                 selector.options[selector.selectedIndex].text;
+
+            const title = sensor
+                ? sensor.name + ' — ' + measurement
+                : measurement;
 
             const [data, configuration] = await Promise.all([
                 api('history?' + query.toString()),
@@ -613,6 +743,18 @@
 
         if (!page) return;
 
+        stationMetrics = Array.from(
+            $('ws-history-metric').children
+        ).map(node => node.cloneNode(true));
+
+        $('ws-history-source').addEventListener(
+            'change',
+            () => {
+                updateMetricSelector();
+                loadHistory();
+            }
+        );
+
         const today = new Date();
         const yesterday = new Date();
 
@@ -643,7 +785,14 @@
         });
 
         document.querySelector('[data-ws-target="history"]')
-            .addEventListener('click', loadHistory);
+            .addEventListener('click', async () => {
+
+                await loadHistoricalSensors();
+
+                updateMetricSelector();
+
+                loadHistory();
+            });
     }
 
     if (document.readyState === 'loading') {

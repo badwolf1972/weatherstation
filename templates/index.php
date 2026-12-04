@@ -480,6 +480,13 @@ script('weatherstation', 'rainfall');
         <div class="ws-panel ws-history-controls">
 
             <div class="ws-history-field">
+                <label for="ws-history-source">Data source</label>
+                <select id="ws-history-source">
+                    <option value="station">Main weather station</option>
+                </select>
+            </div>
+
+            <div class="ws-history-field">
                 <label for="ws-history-metric">Measurement</label>
                 <select id="ws-history-metric">
                     <optgroup label="Temperature">

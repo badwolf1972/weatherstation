@@ -26,6 +26,16 @@ class HistoryService {
         'vpd'               => 'kPa',
     ];
 
+    private const SENSOR_METRICS = [
+        'temperature'   => 'C',
+        'humidity'      => '%',
+        'soil_moisture' => '%',
+        'pm25'          => 'µg/m³',
+        'pm25_average'  => 'µg/m³',
+        'aqi'           => '',
+        'rssi'          => 'dBm',
+    ];
+
     public function __construct(
         private IDBConnection $db
     ) {
@@ -45,10 +55,28 @@ class HistoryService {
     public function getHistory(
         string $metric,
         int $from,
-        int $to
+        int $to,
+        ?string $sensorId = null,
+        ?string $sensorModel = null
     ): array {
 
-        if (!array_key_exists($metric, self::METRICS)) {
+        $isSensor = $sensorId !== null;
+
+        $metrics = $isSensor
+            ? self::SENSOR_METRICS
+            : self::METRICS;
+
+        if ($isSensor && (
+            !preg_match('/^[A-F0-9]{1,32}$/i', $sensorId) ||
+            $sensorModel === null ||
+            !preg_match('/^[a-z0-9_]{1,16}$/i', $sensorModel)
+        )) {
+            throw new InvalidArgumentException(
+                'Invalid sensor identity.'
+            );
+        }
+
+        if (!array_key_exists($metric, $metrics)) {
             throw new InvalidArgumentException(
                 'Unsupported weather metric.'
             );
@@ -70,11 +98,29 @@ class HistoryService {
 
         $qb = $this->db->getQueryBuilder();
 
-        $qb->select('sample_slot', $metric)
-            ->from('weatherstation_obs')
-            ->where(
+        if ($isSensor) {
+
+            $qb->select('o.sample_slot', 's.' . $metric)
+                ->from('weatherstation_obs', 'o')
+                ->innerJoin(
+                    'o',
+                    'weatherstation_sensors',
+                    's',
+                    $qb->expr()->eq(
+                        'o.id',
+                        's.observation_id'
+                    )
+                );
+
+        } else {
+
+            $qb->select('o.sample_slot', 'o.' . $metric)
+                ->from('weatherstation_obs', 'o');
+        }
+
+        $qb->where(
                 $qb->expr()->gte(
-                    'sample_slot',
+                    'o.sample_slot',
                     $qb->createNamedParameter(
                         $from,
                         IQueryBuilder::PARAM_INT
@@ -83,14 +129,33 @@ class HistoryService {
             )
             ->andWhere(
                 $qb->expr()->lt(
-                    'sample_slot',
+                    'o.sample_slot',
                     $qb->createNamedParameter(
                         $to,
                         IQueryBuilder::PARAM_INT
                     )
                 )
             )
-            ->orderBy('sample_slot', 'ASC');
+            ->orderBy('o.sample_slot', 'ASC');
+
+        if ($isSensor) {
+
+            $qb->andWhere(
+                $qb->expr()->eq(
+                    's.sensor_id',
+                    $qb->createNamedParameter(
+                        strtoupper($sensorId)
+                    )
+                )
+            )->andWhere(
+                $qb->expr()->eq(
+                    's.sensor_model',
+                    $qb->createNamedParameter(
+                        strtolower($sensorModel)
+                    )
+                )
+            );
+        }
 
         $result = $qb->executeQuery();
 
@@ -203,7 +268,9 @@ class HistoryService {
 
         return [
             'metric' => $metric,
-            'unit' => self::METRICS[$metric],
+            'unit' => $metrics[$metric],
+            'sensor_id' => $sensorId,
+            'sensor_model' => $sensorModel,
             'from' => $from,
             'to' => $to,
             'resolution' => $resolution,
