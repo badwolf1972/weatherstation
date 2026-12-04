@@ -75,6 +75,76 @@ class EcowittService {
         return $this->request('get_units_info');
     }
 
+    public function getRainfallSettings(): array {
+        return $this->request('get_rain_totals');
+    }
+
+    public function getDeviceInfo(): array {
+        return $this->request('get_device_info');
+    }
+
+    public function discoverRainfallConfiguration(): array {
+
+        $rain = $this->getRainfallSettings();
+        $device = $this->getDeviceInfo();
+
+        $hour = filter_var(
+            $rain['rstRainDay'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => [
+                'min_range' => 0,
+                'max_range' => 23,
+            ]]
+        );
+
+        $weekday = filter_var(
+            $rain['rstRainWeek'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => [
+                'min_range' => 0,
+                'max_range' => 6,
+            ]]
+        );
+
+        $month = filter_var(
+            $rain['rstRainYear'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => [
+                'min_range' => 0,
+                'max_range' => 11,
+            ]]
+        );
+
+        $timezone = $device['tz_name'] ?? null;
+
+        if (
+            $hour === false
+            || $weekday === false
+            || $month === false
+            || !is_string($timezone)
+            || !in_array(
+                $timezone,
+                \DateTimeZone::listIdentifiers(
+                    \DateTimeZone::ALL_WITH_BC
+                ),
+                true
+            )
+        ) {
+            throw new RuntimeException(
+                'Unable to discover a valid rainfall reset configuration.'
+            );
+        }
+
+        return [
+            'timezone' => $timezone,
+            'daily_reset_hour' => $hour,
+            'weekly_reset_day' => $weekday,
+            'annual_reset_month' => $month + 1,
+            'discovered_at' => time(),
+            'source' => 'gateway',
+        ];
+    }
+
     public function getSensors(): array {
         $version = $this->getVersion();
 

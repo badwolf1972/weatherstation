@@ -7,6 +7,7 @@ namespace OCA\WeatherStation\BackgroundJob;
 use OCP\BackgroundJob\TimedJob;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCA\WeatherStation\Service\WeatherRecorder;
+use OCA\WeatherStation\Service\RainfallConfigurationService;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -15,6 +16,7 @@ class CollectWeatherJob extends TimedJob {
     public function __construct(
         ITimeFactory $time,
         private WeatherRecorder $recorder,
+        private RainfallConfigurationService $rainfallConfiguration,
         private LoggerInterface $logger
     ) {
         parent::__construct($time);
@@ -32,6 +34,21 @@ class CollectWeatherJob extends TimedJob {
 
             $this->logger->error(
                 'WeatherStation: Historical recording failed.',
+                [
+                    'app' => 'weatherstation',
+                    'exception' => $e,
+                ]
+            );
+        }
+
+        try {
+
+            $this->rainfallConfiguration->refresh();
+
+        } catch (Throwable $e) {
+
+            $this->logger->warning(
+                'WeatherStation: Rainfall configuration discovery failed.',
                 [
                     'app' => 'weatherstation',
                     'exception' => $e,
