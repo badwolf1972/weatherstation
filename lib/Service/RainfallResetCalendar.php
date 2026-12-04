@@ -64,6 +64,45 @@ class RainfallResetCalendar {
             return [];
         }
 
+        // Fast path for ordinary five-minute intervals
+        // outside local reset boundaries and clock changes.
+        if (
+            $from >= 0
+            && ($to - $from) <= 300
+        ) {
+            $transitions = $timezone->getTransitions(
+                $from,
+                $to + 1
+            );
+
+            if (
+                is_array($transitions)
+                && count($transitions) === 1
+            ) {
+                $offset = (int) $transitions[0]['offset'];
+
+                $localFrom = $from + $offset;
+                $localTo = $to + $offset;
+
+                if (
+                    $localFrom >= 0
+                    && intdiv($localFrom, 86400)
+                        === intdiv($localTo, 86400)
+                ) {
+                    $reset = $hour * 3600;
+                    $startSecond = $localFrom % 86400;
+                    $endSecond = $localTo % 86400;
+
+                    if (
+                        $reset <= $startSecond
+                        || $reset > $endSecond
+                    ) {
+                        return [];
+                    }
+                }
+            }
+        }
+
         $start = $this->localTime($from, $timezone);
         $end = $this->localTime($to, $timezone);
 
