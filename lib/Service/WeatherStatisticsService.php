@@ -133,9 +133,10 @@ class WeatherStatisticsService {
         foreach (['traditional', 'piezo'] as $type) {
 
             $series = $this->rainfallCalculator
-                ->calculateSeries(
+                ->calculateHistoricalSeries(
                     $data['readings'][$type],
-                    $data['baseline'][$type]
+                    $data['baseline'][$type],
+                    $data['configurations']
                 );
 
             $aggregated = $this->rainfallAggregator

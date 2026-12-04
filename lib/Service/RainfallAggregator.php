@@ -172,7 +172,11 @@ class RainfallAggregator {
 
             $entry['covered_seconds'] += $interval;
 
-            if ($point['status'] !== 'valid') {
+            if (!in_array(
+                    $point['status'],
+                    ['valid', 'scheduled_reset_recovered'],
+                    true
+                )) {
                 $entry['uncertain_intervals']++;
             }
 

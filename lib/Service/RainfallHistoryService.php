@@ -16,7 +16,8 @@ class RainfallHistoryService {
     ];
 
     public function __construct(
-        private IDBConnection $db
+        private IDBConnection $db,
+        private RainfallConfigurationService $configurationService
     ) {
     }
 
@@ -158,20 +159,62 @@ class RainfallHistoryService {
             $result->closeCursor();
         }
 
+        $baseline = [
+            'traditional' => $this->getBaseline(
+                'traditional',
+                $from
+            ),
+            'piezo' => $this->getBaseline(
+                'piezo',
+                $from
+            ),
+        ];
+
+        $configurationFrom = $from;
+        $configurationTo = $to;
+
+        foreach (self::TYPES as $type) {
+
+            if ($baseline[$type] !== null) {
+
+                $configurationFrom = min(
+                    $configurationFrom,
+                    (int) $baseline[$type]['recorded_at']
+                );
+            }
+
+            if ($readings[$type] !== []) {
+
+                $first = $readings[$type][0];
+
+                $last = $readings[$type][
+                    count($readings[$type]) - 1
+                ];
+
+                $configurationFrom = min(
+                    $configurationFrom,
+                    (int) $first['recorded_at']
+                );
+
+                $configurationTo = max(
+                    $configurationTo,
+                    (int) $last['recorded_at']
+                );
+            }
+        }
+
+        $configurations = $this->configurationService
+            ->getConfigurationHistory(
+                $configurationFrom,
+                $configurationTo
+            );
+
         return [
             'from' => $from,
             'to' => $to,
-            'baseline' => [
-                'traditional' => $this->getBaseline(
-                    'traditional',
-                    $from
-                ),
-                'piezo' => $this->getBaseline(
-                    'piezo',
-                    $from
-                ),
-            ],
+            'baseline' => $baseline,
             'readings' => $readings,
+            'configurations' => $configurations,
         ];
     }
 }

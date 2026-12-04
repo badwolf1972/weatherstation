@@ -46,9 +46,10 @@ class PeriodRainfallService {
 
         foreach (['traditional', 'piezo'] as $type) {
 
-            $points = $this->calculator->calculateSeries(
+            $points = $this->calculator->calculateHistoricalSeries(
                 $data['readings'][$type],
-                $data['baseline'][$type]
+                $data['baseline'][$type],
+                $data['configurations']
             );
 
             $daily = $this->aggregator->aggregate(
@@ -126,7 +127,11 @@ class PeriodRainfallService {
                 $knownIntervals++;
                 $coveredSeconds += $interval;
 
-                if ($point['status'] !== 'valid') {
+                if (!in_array(
+                    $point['status'],
+                    ['valid', 'scheduled_reset_recovered'],
+                    true
+                )) {
                     $uncertainIntervals++;
                 }
             }

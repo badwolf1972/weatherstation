@@ -92,9 +92,10 @@ class RainfallHistoryController extends Controller {
 
             foreach (['traditional', 'piezo'] as $type) {
 
-                $points = $this->calculator->calculateSeries(
+                $points = $this->calculator->calculateHistoricalSeries(
                     $data['readings'][$type],
-                    $data['baseline'][$type]
+                    $data['baseline'][$type],
+                    $data['configurations']
                 );
 
                 $series[$type] = $this->aggregator->aggregate(

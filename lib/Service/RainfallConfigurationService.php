@@ -7,6 +7,7 @@ namespace OCA\WeatherStation\Service;
 use OCP\IDBConnection;
 use OCP\IConfig;
 use RuntimeException;
+use InvalidArgumentException;
 use Throwable;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
@@ -54,6 +55,100 @@ class RainfallConfigurationService {
 
             $result->closeCursor();
         }
+    }
+
+    public function getConfigurationHistory(
+        int $from,
+        int $to
+    ): array {
+
+        if ($from < 0 || $to <= $from) {
+            throw new InvalidArgumentException(
+                'Invalid configuration history range.'
+            );
+        }
+
+        $configurations = [];
+
+        foreach (['overlapping', 'before', 'after'] as $scope) {
+
+            $qb = $this->db->getQueryBuilder();
+
+            $qb->select('*')
+                ->from('weatherstation_rain_config');
+
+            if ($scope === 'overlapping') {
+
+                $qb->where(
+                    $qb->expr()->lte(
+                        'first_observed',
+                        $qb->createNamedParameter($to)
+                    )
+                )
+                ->andWhere(
+                    $qb->expr()->gte(
+                        'last_confirmed',
+                        $qb->createNamedParameter($from)
+                    )
+                );
+
+            } elseif ($scope === 'before') {
+
+                $qb->where(
+                    $qb->expr()->lt(
+                        'last_confirmed',
+                        $qb->createNamedParameter($from)
+                    )
+                )
+                ->orderBy('last_confirmed', 'DESC')
+                ->addOrderBy('id', 'DESC')
+                ->setMaxResults(1);
+
+            } else {
+
+                $qb->where(
+                    $qb->expr()->gt(
+                        'first_observed',
+                        $qb->createNamedParameter($to)
+                    )
+                )
+                ->orderBy('first_observed', 'ASC')
+                ->addOrderBy('id', 'ASC')
+                ->setMaxResults(1);
+            }
+
+            $result = $qb->executeQuery();
+
+            try {
+
+                while ($row = $result->fetchAssociative()) {
+
+                    $configurations[(int) $row['id']] = $row;
+                }
+
+            } finally {
+
+                $result->closeCursor();
+            }
+        }
+
+        $configurations = array_values($configurations);
+
+        usort(
+            $configurations,
+            static function (array $a, array $b): int {
+
+                return (
+                    (int) $a['first_observed']
+                    <=> (int) $b['first_observed']
+                ) ?: (
+                    (int) $a['id']
+                    <=> (int) $b['id']
+                );
+            }
+        );
+
+        return $configurations;
     }
 
     public function refresh(bool $force = false): array {

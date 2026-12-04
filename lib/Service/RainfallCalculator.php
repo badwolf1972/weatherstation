@@ -8,13 +8,21 @@ class RainfallCalculator {
 
     private const SAMPLE_INTERVAL = 300;
 
-    private function counter(?array $row): ?float {
+    private const COUNTERS = [
+        'rain_yearly',
+        'rain_monthly',
+        'rain_weekly',
+        'rain_daily',
+    ];
 
-        if ($row === null) {
-            return null;
-        }
+    private const AGREEMENT_TOLERANCE = 0.0001;
 
-        $value = $row['rain_yearly'] ?? null;
+    private function counter(
+        ?array $row,
+        string $field
+    ): ?float {
+
+        $value = $row[$field] ?? null;
 
         if (!is_numeric($value)) {
             return null;
@@ -29,7 +37,8 @@ class RainfallCalculator {
 
     public function calculateIncrement(
         ?array $previous,
-        array $current
+        array $current,
+        ?array $configuration = null
     ): array {
 
         $timestamp = (int) $current['sample_slot'];
@@ -37,21 +46,13 @@ class RainfallCalculator {
         $result = [
             'timestamp' => $timestamp,
             'rainfall' => null,
-            'rain_rate' => null,
+            'rain_rate' => $this->counter(
+                $current,
+                'rain_rate'
+            ),
             'status' => 'unknown',
             'interval_seconds' => null,
         ];
-
-        $rate = $current['rain_rate'] ?? null;
-
-        if (is_numeric($rate)) {
-
-            $rate = (float) $rate;
-
-            if (is_finite($rate) && $rate >= 0) {
-                $result['rain_rate'] = $rate;
-            }
-        }
 
         if ($previous === null) {
             $result['status'] = 'no_baseline';
@@ -68,34 +69,241 @@ class RainfallCalculator {
             return $result;
         }
 
-        $before = $this->counter($previous);
-        $after = $this->counter($current);
+        $increments = [];
+        $resetCounters = [];
+        $missingCounters = [];
 
-        if ($before === null || $after === null) {
-            $result['status'] = 'missing_counter';
+        $scheduledResets = [];
+
+        if ($configuration !== null) {
+
+            $recordedFrom = (int) (
+                $previous['recorded_at']
+                ?? $previous['sample_slot']
+            );
+
+            $recordedTo = (int) (
+                $current['recorded_at']
+                ?? $current['sample_slot']
+            );
+
+            if ($recordedTo <= $recordedFrom) {
+                $result['status'] = 'invalid_interval';
+                return $result;
+            }
+
+            $calendar = new RainfallResetCalendar();
+
+            $scheduledResets = $calendar->crossedResets(
+                $recordedFrom,
+                $recordedTo,
+                $configuration
+            );
+        }
+
+        foreach (self::COUNTERS as $field) {
+
+            if (in_array($field, $scheduledResets, true)) {
+                $resetCounters[] = $field;
+                continue;
+            }
+
+            $before = $this->counter(
+                $previous,
+                $field
+            );
+
+            $after = $this->counter(
+                $current,
+                $field
+            );
+
+            if ($before === null || $after === null) {
+
+                $missingCounters[] = $field;
+
+                continue;
+            }
+
+            $difference = round(
+                $after - $before,
+                4
+            );
+
+            if ($difference < 0) {
+
+                $resetCounters[] = $field;
+
+                continue;
+            }
+
+            $increments[$field] = $difference;
+        }
+
+        if ($increments === []) {
+
+            $result['status'] =
+                $resetCounters !== []
+                    ? 'counter_reset'
+                    : 'missing_counter';
+
             return $result;
         }
 
-        $difference = round($after - $before, 4);
+        $minimum = min($increments);
+        $maximum = max($increments);
 
-        if ($difference < 0) {
-            $result['status'] = 'counter_reset';
+        if (
+            round($maximum - $minimum, 4)
+                > self::AGREEMENT_TOLERANCE
+        ) {
+
+            $result['status'] =
+                'counter_disagreement';
+
             return $result;
         }
 
-        $result['rainfall'] = $difference;
+        $yearlyAvailable = array_key_exists(
+            'rain_yearly',
+            $increments
+        );
 
-        $result['status'] =
+        // Require corroboration when recovering
+        // rainfall without the primary counter.
+        if (
+            !$yearlyAvailable
+            && count($increments) < 2
+            && !(
+                $configuration !== null
+                && count($scheduledResets) === 3
+                && count($increments) === 1
+            )
+        ) {
+
+            $result['status'] =
+                'insufficient_corroboration';
+
+            return $result;
+        }
+
+        $result['rainfall'] = $yearlyAvailable
+            ? $increments['rain_yearly']
+            : reset($increments);
+
+        $reliableScheduledRecovery =
+            $configuration !== null
+            && $scheduledResets !== []
+            && $interval === self::SAMPLE_INTERVAL
+            && count($increments) >= 2
+            && $missingCounters === []
+            && array_diff(
+                $resetCounters,
+                $scheduledResets
+            ) === [];
+
+        if ($reliableScheduledRecovery) {
+
+            $result['status'] =
+                'scheduled_reset_recovered';
+
+        } elseif (
+            !$yearlyAvailable
+            || $resetCounters !== []
+        ) {
+
+            $result['status'] =
+                'counter_recovered';
+
+        } elseif (
             $interval > self::SAMPLE_INTERVAL
-                ? 'recording_gap'
-                : 'valid';
+        ) {
+
+            $result['status'] =
+                'recording_gap';
+
+        } elseif (count($increments) < 2) {
+
+            $result['status'] =
+                'uncorroborated_counter';
+
+        } else {
+
+            $result['status'] = 'valid';
+        }
 
         return $result;
     }
 
+    public function calculateHistoricalSeries(
+        array $readings,
+        ?array $baseline,
+        array $configurations
+    ): array {
+
+        $selector = new RainfallConfigurationSelector();
+
+        $previous = $baseline;
+        $points = [];
+
+        foreach ($readings as $current) {
+
+            $configuration = null;
+            $status = 'unknown';
+
+            if ($previous !== null) {
+
+                $from = (int) (
+                    $previous['recorded_at']
+                    ?? $previous['sample_slot']
+                );
+
+                $to = (int) (
+                    $current['recorded_at']
+                    ?? $current['sample_slot']
+                );
+
+                $selection = $selector->classify(
+                    $from,
+                    $to,
+                    $configurations
+                );
+
+                $status = $selection['status'];
+                $configuration = $selection['configuration'];
+            }
+
+            $point = $this->calculateIncrement(
+                $previous,
+                $current,
+                $configuration
+            );
+
+            if (in_array(
+                $status,
+                [
+                    'gateway_changed',
+                    'configuration_changed',
+                    'invalid_interval',
+                ],
+                true
+            )) {
+
+                $point['rainfall'] = null;
+                $point['status'] = $status;
+            }
+
+            $points[] = $point;
+            $previous = $current;
+        }
+
+        return $points;
+    }
+
     public function calculateSeries(
         array $readings,
-        ?array $baseline = null
+        ?array $baseline = null,
+        ?array $configuration = null
     ): array {
 
         $previous = $baseline;
@@ -105,7 +313,8 @@ class RainfallCalculator {
 
             $points[] = $this->calculateIncrement(
                 $previous,
-                $current
+                $current,
+                $configuration
             );
 
             $previous = $current;
