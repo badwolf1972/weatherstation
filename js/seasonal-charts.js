@@ -26,13 +26,13 @@
         piezo: 'var(--ws-monthly-rain-piezo)'
     };
 
-    function monthLabel(month) {
+    function monthLabel(month, includeYear = true) {
 
         return new Intl.DateTimeFormat(
             'en-GB',
             {
                 month: 'short',
-                year: 'numeric',
+                ...(includeYear ? {year: 'numeric'} : {}),
                 timeZone: 'UTC'
             }
         ).format(
@@ -40,10 +40,10 @@
         );
     }
 
-    function renderTemperature(report) {
+    function renderTemperature(report, prefix = 'ws-seasonal') {
 
         const target = element(
-            'ws-seasonal-temperature-chart'
+            prefix + '-temperature-chart'
         );
 
         const months = report.monthly_breakdown;
@@ -68,7 +68,9 @@
 
             emptyChart(
                 target,
-                'No recorded temperatures for this season.'
+                prefix === 'ws-annual'
+                    ? 'No recorded temperatures for this year.'
+                    : 'No recorded temperatures for this season.'
             );
 
             return;
@@ -98,7 +100,7 @@
             unit,
             1,
             'Monthly outdoor temperatures',
-            monthLabel,
+            month => monthLabel(month, prefix !== 'ws-annual'),
             'Calendar month'
         );
 
@@ -189,10 +191,10 @@
         );
     }
 
-    function renderRainfall(report) {
+    function renderRainfall(report, prefix = 'ws-seasonal') {
 
         const target = element(
-            'ws-seasonal-rainfall-chart'
+            prefix + '-rainfall-chart'
         );
 
         const months = report.monthly_breakdown;
@@ -212,7 +214,9 @@
 
             emptyChart(
                 target,
-                'No recorded rainfall for this season.'
+                prefix === 'ws-annual'
+                    ? 'No recorded rainfall for this year.'
+                    : 'No recorded rainfall for this season.'
             );
 
             return;
@@ -264,7 +268,7 @@
             unit,
             decimals,
             'Monthly rainfall comparison',
-            monthLabel,
+            month => monthLabel(month, prefix !== 'ws-annual'),
             'Calendar month'
         );
 

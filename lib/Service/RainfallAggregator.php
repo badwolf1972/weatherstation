@@ -20,7 +20,7 @@ class RainfallAggregator {
 
         if ($from < 0 || $to <= $from
             || !in_array($resolution, [3600, 86400], true)
-            || $to - $from > 366 * 86400) {
+            || $to - $from > 367 * 86400) {
 
             throw new InvalidArgumentException(
                 'Invalid rainfall aggregation parameters.'

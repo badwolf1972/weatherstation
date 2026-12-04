@@ -28,9 +28,9 @@ class RainfallHistoryService {
             );
         }
 
-        if (($to - $from) > 366 * 86400) {
+        if (($to - $from) > 367 * 86400) {
             throw new InvalidArgumentException(
-                'Maximum historical range is 366 days.'
+                'Maximum internal historical range is 367 elapsed days.'
             );
         }
     }

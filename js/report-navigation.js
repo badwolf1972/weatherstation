@@ -18,6 +18,12 @@
             tab: 'ws-report-tab-seasonal',
             controls: 'ws-report-seasonal-controls',
             view: 'ws-report-seasonal-view'
+        },
+
+        annual: {
+            tab: 'ws-report-tab-annual',
+            controls: 'ws-report-annual-controls',
+            view: 'ws-report-annual-view'
         }
     };
 

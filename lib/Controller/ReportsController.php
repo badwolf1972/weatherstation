@@ -12,6 +12,7 @@ use Psr\Log\LoggerInterface;
 use OCA\WeatherStation\Service\WeatherStatisticsService;
 use OCA\WeatherStation\Service\PeriodStatisticsService;
 use OCA\WeatherStation\Service\SeasonStatisticsService;
+use OCA\WeatherStation\Service\AnnualStatisticsService;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
@@ -24,6 +25,7 @@ class ReportsController extends Controller {
         private WeatherStatisticsService $statistics,
         private PeriodStatisticsService $periodStatistics,
         private SeasonStatisticsService $seasonStatistics,
+        private AnnualStatisticsService $annualStatistics,
         private IConfig $config,
         private LoggerInterface $logger
     ) {
@@ -212,6 +214,70 @@ class ReportsController extends Controller {
             return new DataResponse([
                 'success' => false,
                 'error' => 'Unable to generate seasonal weather report.',
+            ], 500);
+        }
+    }
+
+    public function annual(
+        string $year = ''
+    ): DataResponse {
+
+        try {
+
+            $timezone = $this->config->getAppValue(
+                'weatherstation',
+                'station_timezone',
+                'UTC'
+            );
+
+            if ($year === '') {
+
+                $report = $this->annualStatistics
+                    ->getCurrentAnnualStatistics(
+                        $timezone
+                    );
+
+            } else {
+
+                if (!preg_match('/^[0-9]{4}$/D', $year)) {
+
+                    throw new InvalidArgumentException(
+                        'Supply a valid reporting year.'
+                    );
+                }
+
+                $report = $this->annualStatistics
+                    ->getAnnualStatistics(
+                        (int) $year,
+                        $timezone
+                    );
+            }
+
+            return new DataResponse([
+                'success' => true,
+                'data' => $report,
+            ]);
+
+        } catch (InvalidArgumentException $e) {
+
+            return new DataResponse([
+                'success' => false,
+                'error' => $e->getMessage(),
+            ], 400);
+
+        } catch (Throwable $e) {
+
+            $this->logger->error(
+                'WeatherStation: Annual report generation failed.',
+                [
+                    'app' => 'weatherstation',
+                    'exception' => $e,
+                ]
+            );
+
+            return new DataResponse([
+                'success' => false,
+                'error' => 'Unable to generate annual weather report.',
             ], 500);
         }
     }

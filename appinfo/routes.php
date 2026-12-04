@@ -22,5 +22,6 @@ return [
         ['name' => 'reports#daily', 'url' => '/api/reports/daily', 'verb' => 'GET'],
         ['name' => 'reports#monthly', 'url' => '/api/reports/monthly', 'verb' => 'GET'],
         ['name' => 'reports#seasonal', 'url' => '/api/reports/seasonal', 'verb' => 'GET'],
+        ['name' => 'reports#annual', 'url' => '/api/reports/annual', 'verb' => 'GET'],
     ],
 ];

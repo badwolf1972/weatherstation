@@ -5,6 +5,7 @@ style('weatherstation', 'rainfall');
 style('weatherstation', 'reports');
 style('weatherstation', 'monthly');
 style('weatherstation', 'seasonal');
+style('weatherstation', 'annual');
 script('weatherstation', 'dashboard');
 script('weatherstation', 'history');
 script('weatherstation', 'rainfall');
@@ -18,6 +19,7 @@ script('weatherstation', 'monthly');
 script('weatherstation', 'seasonal-charts');
 script('weatherstation', 'seasonal-tables');
 script('weatherstation', 'seasonal');
+script('weatherstation', 'annual');
 ?>
 
 <div id="ws-shell">
@@ -646,7 +648,9 @@ script('weatherstation', 'seasonal');
 
                 <button type="button"
                         class="ws-report-tab"
-                        disabled>
+                        id="ws-report-tab-annual"
+                        aria-controls="ws-report-annual-view"
+                        aria-pressed="false">
                     Annual
                 </button>
 
@@ -739,6 +743,7 @@ script('weatherstation', 'seasonal');
             </div>
 
             <?php require __DIR__ . '/seasonal-controls.php'; ?>
+            <?php require __DIR__ . '/annual-controls.php'; ?>
 
         </div>
 
@@ -1030,6 +1035,7 @@ script('weatherstation', 'seasonal');
         </div>
 
         <?php require __DIR__ . '/seasonal.php'; ?>
+        <?php require __DIR__ . '/annual.php'; ?>
 
     </section>
 

@@ -1,0 +1,88 @@
+/* WeatherStation annual reporting interface */
+
+#ws-report-annual-view {
+    min-width: 0;
+
+    --ws-monthly-temp-min: #438bd1;
+    --ws-monthly-temp-avg: #36a269;
+    --ws-monthly-temp-max: #e26755;
+    --ws-monthly-rain-traditional: #438bd1;
+    --ws-monthly-rain-piezo: #e3a044;
+}
+
+#ws-annual-previous,
+#ws-annual-next {
+    min-width: 40px;
+    font-size: 22px;
+}
+
+#ws-annual-year {
+    width: 100px;
+    min-width: 90px;
+}
+
+#ws-annual-status,
+#ws-annual-period,
+#ws-annual-period-status,
+#ws-annual-coverage-detail {
+    color: var(--color-text-maxcontrast);
+    font-size: 13px;
+}
+
+#ws-annual-status {
+    margin-top: 14px;
+}
+
+#ws-annual-period {
+    margin: 8px 0;
+}
+
+#ws-annual-coverage-value {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+#ws-annual-coverage-bar {
+    display: block;
+    width: 100%;
+    height: 12px;
+    margin: 12px 0;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    appearance: none;
+    background: var(--color-background-dark);
+    accent-color: var(--color-primary-element);
+}
+
+#ws-annual-coverage-bar::-webkit-progress-bar {
+    background: var(--color-background-dark);
+    border-radius: 8px;
+}
+
+#ws-annual-coverage-bar::-webkit-progress-value {
+    background: var(--color-primary-element);
+    border-radius: 8px;
+}
+
+#ws-annual-coverage-bar::-moz-progress-bar {
+    background: var(--color-primary-element);
+    border-radius: 8px;
+}
+
+#ws-annual-months td,
+#ws-annual-months th {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+
+    #ws-annual-coverage-value {
+        font-size: 24px;
+    }
+
+    #ws-annual-year {
+        max-width: 100%;
+    }
+}

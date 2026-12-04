@@ -27,7 +27,7 @@ class PeriodRainfallService {
             $from < 0
             || $to <= $from
             || $from > time()
-            || $to - $from > 366 * 86400
+            || $to - $from > 367 * 86400
         ) {
             throw new InvalidArgumentException(
                 'Invalid rainfall reporting period.'

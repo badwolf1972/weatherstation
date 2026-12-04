@@ -125,10 +125,10 @@
         row.append(cell);
     }
 
-    function renderMonthlyBreakdown(report) {
+    function renderMonthlyBreakdown(report, prefix = 'ws-seasonal') {
 
         const target = element(
-            'ws-seasonal-months'
+            prefix + '-months'
         );
 
         target.replaceChildren();
