@@ -2,9 +2,11 @@
 style('weatherstation', 'style');
 style('weatherstation', 'history');
 style('weatherstation', 'rainfall');
+style('weatherstation', 'reports');
 script('weatherstation', 'dashboard');
 script('weatherstation', 'history');
 script('weatherstation', 'rainfall');
+script('weatherstation', 'reports');
 ?>
 
 <div id="ws-shell">
@@ -593,12 +595,192 @@ script('weatherstation', 'rainfall');
 
     </section>
 
-    <section data-ws-page="reports" hidden>
+    <section data-ws-page="reports" id="ws-reports" hidden>
+
         <h2>Weather reports</h2>
-        <div class="ws-panel ws-placeholder">
-            <h3>Coming soon</h3>
-            <p>Daily, monthly, seasonal and annual weather reports will be available here.</p>
+
+        <p class="ws-report-description">
+            Explore recorded weather statistics and historical
+            conditions at your weather station.
+        </p>
+
+        <div class="ws-panel ws-report-controls">
+
+            <div class="ws-report-tabs"
+                 aria-label="Report type">
+
+                <button type="button"
+                        class="ws-report-tab active"
+                        aria-pressed="true">
+                    Daily
+                </button>
+
+                <button type="button"
+                        class="ws-report-tab"
+                        disabled>
+                    Monthly
+                </button>
+
+                <button type="button"
+                        class="ws-report-tab"
+                        disabled>
+                    Seasonal
+                </button>
+
+                <button type="button"
+                        class="ws-report-tab"
+                        disabled>
+                    Annual
+                </button>
+
+            </div>
+
+            <div class="ws-report-date-controls">
+
+                <button type="button"
+                        id="ws-report-previous"
+                        aria-label="Previous day">
+                    &#8249;
+                </button>
+
+                <label for="ws-report-date">
+                    Report date
+                </label>
+
+                <input type="date"
+                       id="ws-report-date">
+
+                <button type="button"
+                        id="ws-report-next"
+                        aria-label="Next day">
+                    &#8250;
+                </button>
+
+                <button type="button"
+                        id="ws-report-today">
+                    Today
+                </button>
+
+                <button type="button"
+                        id="ws-report-load">
+                    Load report
+                </button>
+
+            </div>
+
+            <p id="ws-report-status"
+               role="status"
+               aria-live="polite">
+                Select a date to view its weather report.
+            </p>
+
         </div>
+
+        <div id="ws-report-content" hidden>
+
+            <div class="ws-panel ws-report-coverage">
+
+                <div class="ws-report-heading">
+                    <h3>Recording coverage</h3>
+                    <span id="ws-report-day-status">--</span>
+                </div>
+
+                <div class="ws-report-coverage-value"
+                     id="ws-report-coverage-value">
+                    --
+                </div>
+
+                <progress id="ws-report-coverage-bar"
+                          aria-label="Full-day recording coverage"
+                          max="100"
+                          value="0">
+                </progress>
+
+                <p id="ws-report-coverage-detail">--</p>
+
+                <p id="ws-report-coverage-warning"
+                   class="ws-report-warning"
+                   hidden>
+                </p>
+
+            </div>
+
+            <h3>Daily weather summary</h3>
+
+            <div id="ws-report-summary"
+                 class="ws-report-grid">
+            </div>
+
+            <h3>Rainfall statistics</h3>
+
+            <div id="ws-report-rainfall"
+                 class="ws-report-grid">
+            </div>
+
+            <h3>Solar radiation and weather events</h3>
+
+            <div id="ws-report-events"
+                 class="ws-report-grid">
+            </div>
+
+            <div class="ws-panel ws-report-details">
+
+                <h3>Detailed measurement statistics</h3>
+
+                <div class="ws-report-table-wrapper">
+
+                    <table class="ws-report-table">
+
+                        <thead>
+                            <tr>
+                                <th>Measurement</th>
+                                <th>Minimum</th>
+                                <th>Time</th>
+                                <th>Average</th>
+                                <th>Maximum</th>
+                                <th>Time</th>
+                                <th>Samples</th>
+                                <th>Coverage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ws-report-measurements">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div class="ws-panel ws-report-notes">
+
+                <h3>About this report</h3>
+
+                <p id="ws-report-timezone">--</p>
+
+                <p>
+                    Statistics are calculated from recorded
+                    five-minute observations. Short-lived
+                    weather extremes may occur between samples.
+                </p>
+
+                <p>
+                    Rainfall totals represent known accumulation.
+                    Missing or uncertain intervals may result
+                    in incomplete totals.
+                </p>
+
+                <p>
+                    Solar irradiation is estimated from recorded
+                    solar radiation samples and does not
+                    extrapolate missing observations.
+                </p>
+
+            </div>
+
+        </div>
+
     </section>
 
 

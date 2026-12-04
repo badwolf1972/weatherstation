@@ -18,5 +18,7 @@ return [
         ['name' => 'history#sensors', 'url' => '/api/history/sensors', 'verb' => 'GET'],
 
         ['name' => 'rainfallHistory#index', 'url' => '/api/rainfall/history', 'verb' => 'GET'],
+
+        ['name' => 'reports#daily', 'url' => '/api/reports/daily', 'verb' => 'GET'],
     ],
 ];
