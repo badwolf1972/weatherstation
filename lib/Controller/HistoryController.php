@@ -6,6 +6,7 @@ namespace OCA\WeatherStation\Controller;
 
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
 use OCA\WeatherStation\Service\HistoryService;
 use OCA\WeatherStation\Service\SensorHistoryService;
@@ -24,6 +25,7 @@ class HistoryController extends Controller {
         parent::__construct('weatherstation', $request);
     }
 
+    #[NoAdminRequired]
     public function sensors(): DataResponse {
 
         try {
@@ -50,6 +52,7 @@ class HistoryController extends Controller {
         }
     }
 
+    #[NoAdminRequired]
     public function index(
         string $metric = 'outdoor_temp',
         int $from = 0,

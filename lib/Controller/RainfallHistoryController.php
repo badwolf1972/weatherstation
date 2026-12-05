@@ -6,6 +6,7 @@ namespace OCA\WeatherStation\Controller;
 
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;
@@ -29,6 +30,7 @@ class RainfallHistoryController extends Controller {
         parent::__construct('weatherstation', $request);
     }
 
+    #[NoAdminRequired]
     public function index(
         int $from = 0,
         int $to = 0,

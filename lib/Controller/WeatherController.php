@@ -6,6 +6,7 @@ namespace OCA\WeatherStation\Controller;
 
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
 use OCA\WeatherStation\Service\EcowittService;
 
@@ -18,6 +19,7 @@ class WeatherController extends Controller {
         parent::__construct('weatherstation', $request);
     }
 
+    #[NoAdminRequired]
     public function live(): DataResponse {
         try {
             return new DataResponse([
@@ -33,6 +35,7 @@ class WeatherController extends Controller {
         }
     }
 
+    #[NoAdminRequired]
     public function gateway(): DataResponse {
         try {
             return new DataResponse([
@@ -47,6 +50,7 @@ class WeatherController extends Controller {
         }
     }
 
+    #[NoAdminRequired]
     public function sensors(): DataResponse {
         try {
             return new DataResponse([

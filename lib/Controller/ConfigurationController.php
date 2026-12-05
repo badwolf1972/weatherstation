@@ -6,6 +6,9 @@ namespace OCA\WeatherStation\Controller;
 
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\IUserSession;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IConfig;
 use OCA\WeatherStation\Service\EcowittService;
@@ -25,12 +28,19 @@ class ConfigurationController extends Controller {
     public function __construct(
         IRequest $request,
         private IConfig $config,
-        private EcowittService $ecowitt
+        private EcowittService $ecowitt,
+        private IUserSession $userSession,
+        private IGroupManager $groupManager
     ) {
         parent::__construct(self::APP, $request);
     }
 
+    #[NoAdminRequired]
     public function index(): DataResponse {
+        $user = $this->userSession->getUser();
+        $isAdmin = $user !== null
+            && $this->groupManager->isAdmin($user->getUID());
+
         $units = [];
 
         foreach (self::UNITS as $key => $allowed) {
@@ -57,11 +67,11 @@ class ConfigurationController extends Controller {
         return new DataResponse([
             'success' => true,
             'data' => [
-                'gateway_ip' => $this->config->getAppValue(
+                'gateway_ip' => $isAdmin ? $this->config->getAppValue(
                     self::APP,
                     'gateway_ip',
                     ''
-                ),
+                ) : '',
                 'station_timezone' => $this->config->getAppValue(
                     self::APP,
                     'station_timezone',

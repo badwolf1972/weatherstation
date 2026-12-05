@@ -70,12 +70,14 @@ script('weatherstation', 'annual');
             Reports
         </button>
 
+        <?php if ($_['isAdmin']): ?>
         <button type="button"
                 class="ws-nav-button"
                 data-ws-target="settings">
             <span aria-hidden="true">⚙</span>
             Settings
         </button>
+        <?php endif; ?>
 
     </nav>
     <div class="ws-nav-version">Version <?php p($_['version']); ?></div>

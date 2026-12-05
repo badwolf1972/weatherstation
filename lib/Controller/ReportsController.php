@@ -6,6 +6,7 @@ namespace OCA\WeatherStation\Controller;
 
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;
@@ -32,6 +33,7 @@ class ReportsController extends Controller {
         parent::__construct('weatherstation', $request);
     }
 
+    #[NoAdminRequired]
     public function daily(string $date = ''): DataResponse {
 
         try {
@@ -87,6 +89,7 @@ class ReportsController extends Controller {
         }
     }
 
+    #[NoAdminRequired]
     public function monthly(string $month = ''): DataResponse {
 
         try {
@@ -142,6 +145,7 @@ class ReportsController extends Controller {
         }
     }
 
+    #[NoAdminRequired]
     public function seasonal(
         string $year = '',
         string $season = ''
@@ -218,6 +222,7 @@ class ReportsController extends Controller {
         }
     }
 
+    #[NoAdminRequired]
     public function annual(
         string $year = ''
     ): DataResponse {
