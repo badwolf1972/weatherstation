@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.5.3] - 2026-12-05
+
+### Added
+
+- PWS Monitor promotional image for the Nextcloud App Store.
+- Optimised thumbnail for application previews.
+- Permanent, commit-pinned promotional image URLs.
+- GitHub website, repository and issue tracker metadata.
+
+### Changed
+
+- Updated licence metadata to AGPL-3.0-only.
+- Prepared application metadata for App Store submission.
+
+### Validation
+
+- Validated metadata against the official Nextcloud XML schema.
+- Verified public HTTPS accessibility of both promotional images.
+
+### Compatibility
+
+- No database schema changes.
+- Existing historical observations and settings are preserved.
+- No changes to application functionality or permissions.
+- No additional dependencies.
+
 ## [0.5.2] - 2026-12-05
 
 ### Changed

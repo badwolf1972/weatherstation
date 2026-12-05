@@ -11,7 +11,7 @@ application.
 
 ## Current version
 
-0.5.2 — Development release
+0.5.3 — App Store preparation release
 
 ## Features
 
@@ -196,4 +196,4 @@ Martin Cooper
 
 ## Licence
 
-GNU Affero General Public License v3.0 (AGPL-3.0).
+GNU Affero General Public License v3.0 (AGPL-3.0-only).

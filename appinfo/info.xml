@@ -5,7 +5,7 @@
     <name>PWS Monitor</name>
     <summary>Personal weather station monitoring and analysis</summary>
     <description>Monitor your own personal weather station with live sensor readings, historical weather graphs, rainfall analysis, wireless sensor health monitoring and comprehensive weather reports. Requires a compatible physical weather station and local gateway. Currently tested with the Ecowitt GW1100.</description>
-    <version>0.5.2</version>
+    <version>0.5.3</version>
     <licence>AGPL-3.0-only</licence>
     <author>Martin Cooper</author>
     <namespace>WeatherStation</namespace>
