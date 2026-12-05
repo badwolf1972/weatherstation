@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.5.2] - 2026-12-05
+
+### Changed
+
+- Renamed WeatherStation to PWS Monitor
+  (Personal Weather Station Monitor).
+- Updated Nextcloud application and navigation names.
+- Updated dashboard, sidebar, settings and footer branding.
+- Clarified physical weather station and gateway requirements.
+- Updated application description and documentation.
+
+### Compatibility
+
+- Internal application ID remains weatherstation.
+- Existing installations and settings remain compatible.
+- Existing historical observations are preserved.
+- No database schema changes.
+- No changes to application functionality or permissions.
+- No additional dependencies.
+
 ## [0.5.1] - 2026-12-05
 
 ### Fixed

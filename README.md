@@ -1,12 +1,17 @@
-# WeatherStation for Nextcloud
+# PWS Monitor for Nextcloud
 
-WeatherStation is a native Nextcloud application for monitoring
-personal weather stations, recording historical weather observations
-and analysing environmental sensor data.
+PWS Monitor (Personal Weather Station Monitor) is a native
+Nextcloud application for monitoring your own weather station,
+recording historical weather observations and analysing
+environmental sensor data.
+
+A compatible physical weather station and local gateway are
+required. PWS Monitor is not a conventional weather forecast
+application.
 
 ## Current version
 
-0.5.1 — Development release
+0.5.2 — Development release
 
 ## Features
 
@@ -60,7 +65,7 @@ and analysing environmental sensor data.
 
 ## User permissions
 
-All authenticated Nextcloud users with access to WeatherStation
+All authenticated Nextcloud users with access to PWS Monitor
 can view live weather, sensor readings, historical graphs,
 rainfall statistics and weather reports.
 
@@ -102,7 +107,7 @@ It does not measure continuous uptime or packet delivery rates.
 
 ## Weather reports
 
-WeatherStation provides daily, monthly, seasonal and annual
+PWS Monitor provides daily, monthly, seasonal and annual
 reports using locally recorded historical observations.
 
 Reports include measurement statistics, rainfall totals,
@@ -117,7 +122,7 @@ Missing observations are not treated as zero measurements.
 
 ## Rainfall counter recovery
 
-WeatherStation discovers rainfall reset settings from compatible
+PWS Monitor discovers rainfall reset settings from compatible
 Ecowitt gateways and maintains a history of observed configurations.
 
 Daily, weekly, monthly and annual rainfall counters are compared
@@ -165,7 +170,7 @@ using a synthetic UTC dataset.
 
 ## Privacy
 
-WeatherStation communicates directly with the weather station
+PWS Monitor communicates directly with the weather station
 gateway over the local network. No external weather service
 or cloud account is required.
 

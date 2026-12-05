@@ -25,8 +25,8 @@ script('weatherstation', 'annual');
 <div id="ws-shell">
 
 <aside id="ws-navigation">
-    <div class="ws-nav-brand">WeatherStation</div>
-    <nav aria-label="WeatherStation navigation">
+    <div class="ws-nav-brand">PWS Monitor</div>
+    <nav aria-label="PWS Monitor navigation">
 
         <button type="button"
                 class="ws-nav-button"
@@ -87,7 +87,7 @@ script('weatherstation', 'annual');
 
     <header class="ws-header">
         <div>
-            <h1>WeatherStation</h1>
+            <h1>PWS Monitor</h1>
             <p>Personal weather station monitoring and analysis</p>
         </div>
         <button id="ws-refresh" type="button">Refresh now</button>
@@ -1044,7 +1044,7 @@ script('weatherstation', 'annual');
 
 <section data-ws-page="settings" hidden>
 
-    <h2>WeatherStation settings</h2>
+    <h2>PWS Monitor settings</h2>
 
     <div class="ws-panel ws-settings-panel">
         <h3>Gateway configuration</h3>
@@ -1068,7 +1068,7 @@ script('weatherstation', 'annual');
 
     <div class="ws-panel ws-settings-panel">
         <h3>Measurement units</h3>
-        <p>Choose how measurements are displayed in WeatherStation.</p>
+        <p>Choose how measurements are displayed in PWS Monitor.</p>
 
         <div class="ws-settings-grid">
 
@@ -1202,7 +1202,7 @@ script('weatherstation', 'annual');
 
 
 <footer class="ws-footer">
-        WeatherStation v<?php p($_['version']); ?> · Development
+        PWS Monitor v<?php p($_['version']); ?> · Development
         · Automatic refresh every 30 seconds
     </footer>
 
