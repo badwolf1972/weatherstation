@@ -6,7 +6,7 @@ and analysing environmental sensor data.
 
 ## Current version
 
-0.5.0 — Development release
+0.5.1 — Development release
 
 ## Features
 
@@ -57,6 +57,16 @@ and analysing environmental sensor data.
 - Calendar-aware rainfall counter recovery
 - Rainfall configuration and gateway change detection
 - Optimised annual and seasonal report processing
+
+## User permissions
+
+All authenticated Nextcloud users with access to WeatherStation
+can view live weather, sensor readings, historical graphs,
+rainfall statistics and weather reports.
+
+Only Nextcloud administrators can change station settings
+or test gateway connections. The gateway IP address is not
+included in the configuration response for non-admin users.
 
 ## Requirements
 

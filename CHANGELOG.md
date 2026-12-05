@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.5.1] - 2026-12-05
+
+### Fixed
+
+- Weather data access for non-admin Nextcloud users.
+- Historical weather and wireless sensor graph permissions.
+- Historical rainfall graph permissions.
+- Daily, monthly, seasonal and annual report permissions.
+- Read-only access to shared display preferences.
+
+### Security
+
+- Settings navigation is restricted to administrators.
+- Configuration changes remain administrator-only.
+- Gateway connection testing remains administrator-only.
+- Gateway IP addresses are withheld from non-admin
+  configuration API responses.
+- Server-side permissions verified using a normal user account.
+
+### Compatibility
+
+- No database schema changes.
+- Existing historical observations are preserved.
+- No changes to weather calculations or reporting engines.
+- No additional dependencies.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added
