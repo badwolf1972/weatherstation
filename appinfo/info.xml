@@ -6,10 +6,14 @@
     <summary>Personal weather station monitoring and analysis</summary>
     <description>Monitor your own personal weather station with live sensor readings, historical weather graphs, rainfall analysis, wireless sensor health monitoring and comprehensive weather reports. Requires a compatible physical weather station and local gateway. Currently tested with the Ecowitt GW1100.</description>
     <version>0.5.2</version>
-    <licence>agpl</licence>
+    <licence>AGPL-3.0-only</licence>
     <author>Martin Cooper</author>
     <namespace>WeatherStation</namespace>
     <category>tools</category>
+    <website>https://github.com/badwolf1972/weatherstation</website>
+    <bugs>https://github.com/badwolf1972/weatherstation/issues</bugs>
+    <repository>https://github.com/badwolf1972/weatherstation</repository>
+    <screenshot small-thumbnail="https://raw.githubusercontent.com/badwolf1972/weatherstation/309eeab368120030f61f0746e61f13f31daa67f4/img/pws-monitor-thumb.png">https://raw.githubusercontent.com/badwolf1972/weatherstation/309eeab368120030f61f0746e61f13f31daa67f4/img/pws-monitor.png</screenshot>
     <dependencies>
         <nextcloud min-version="35" max-version="35"/>
     </dependencies>
